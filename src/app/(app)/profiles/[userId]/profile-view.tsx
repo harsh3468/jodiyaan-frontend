@@ -16,8 +16,9 @@ import {
   ButtonLink,
   Notice,
   PageLoader,
-  VerifiedBadge,
 } from "@/components/ui";
+import { VerificationBadges } from "@/components/verification-badges";
+import { HoroscopeMatch } from "@/components/horoscope-match";
 import { api } from "@/lib/api";
 import { PROFILE_FACT_LABELS, PROFILE_TABS } from "@/lib/constants";
 import {
@@ -184,6 +185,13 @@ export function ProfileView() {
             </div>
           )}
 
+          <HoroscopeMatch
+            religion={profile.religion}
+            horoscope={profile.horoscope}
+            match={profile.horoscopeMatch}
+            isOwn={isOwn}
+          />
+
           {isOwn ? (
             <Notice tone="info">
               This is how your profile appears to potential matches.{" "}
@@ -206,7 +214,7 @@ export function ProfileView() {
           <div>
             <h1 className="font-heading text-3xl sm:text-4xl font-bold text-foreground flex items-center gap-2">
               <span>{profile.fullName}</span>
-              <VerifiedBadge />
+              <VerificationBadges trust={profile.trust} badges={profile.badges} />
             </h1>
             <p className="mt-1.5 text-sm sm:text-base text-muted-foreground">
               {profile.age} years · {formatHeight(profile.heightCm)} ·{" "}

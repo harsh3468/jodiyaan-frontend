@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowLeft, Loader2, ShieldCheck } from "lucide-react";
+import { FloralSpray, Marigold } from "@/components/ornaments";
 import { RedirectIfSignedIn } from "@/components/redirect-if-signed-in";
 import { Wordmark } from "@/components/ui";
 import { LoginForm } from "./login-form";
@@ -29,8 +30,10 @@ export default function LoginPage() {
 
       <main className="flex-1 grid lg:grid-cols-2">
         {/* Left branding panel */}
-        <section className="hidden lg:flex bg-primary text-primary-foreground p-16 flex-col justify-between">
-          <div>
+        <section className="relative hidden overflow-hidden bg-primary p-16 text-primary-foreground lg:flex lg:flex-col lg:justify-between">
+          <Marigold className="pointer-events-none absolute -right-8 top-10 size-40 text-tertiary/50 motion-sway" />
+          <FloralSpray className="pointer-events-none absolute -bottom-10 -left-8 size-52 text-primary-foreground/20 motion-float" />
+          <div className="relative z-10">
             <div className="mb-8">
               <Image
                 src="/app-icon.jpg"
@@ -52,7 +55,7 @@ export default function LoginPage() {
             </p>
           </div>
 
-          <div className="rounded-xl bg-accent text-accent-foreground p-6 border border-accent/20 flex items-start gap-4">
+          <div className="relative z-10 flex items-start gap-4 rounded-xl border border-accent/20 bg-accent p-6 text-accent-foreground">
             <ShieldCheck className="size-8 text-tertiary shrink-0" />
             <div>
               <p className="font-heading font-bold text-base text-foreground">

@@ -8,8 +8,8 @@ import {
   Notice,
   PageHeader,
   PageLoader,
-  VerifiedBadge,
 } from "@/components/ui";
+import { VerificationBadges } from "@/components/verification-badges";
 import { api } from "@/lib/api";
 import { formatTime } from "@/lib/format";
 import { useApi } from "@/lib/use-api";
@@ -60,7 +60,10 @@ export function MatchesView() {
                     <div className="flex items-baseline justify-between gap-2">
                       <p className="truncate font-heading font-bold text-foreground flex items-center gap-1.5">
                         <span>{name}</span>
-                        <VerifiedBadge />
+                        <VerificationBadges
+                          trust={match.profile?.trust}
+                          badges={match.profile?.badges}
+                        />
                       </p>
                       <span className="shrink-0 text-xs text-muted-foreground">
                         {isMounted

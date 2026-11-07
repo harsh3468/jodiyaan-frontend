@@ -13,13 +13,20 @@ import {
 import { api, ApiError } from "@/lib/api";
 import {
   COMMUNITIES_LIST,
+  DISCOVER_FILTER_COPY,
   DISCOVER_PAGE_SIZE,
   EDUCATION_LIST,
   EMPTY_DISCOVER_FILTERS,
+  PARTNER_AGE_OPTIONS,
+  INDIAN_CITIES,
   MATCH_FILTER_TABS,
+  MOTHER_TONGUES,
+  PROFESSIONS,
   RELIGIONS_LIST,
-  TOP_INDIAN_CITIES,
+  MANGLIK_FILTER_OPTIONS,
+  HOROSCOPE_COPY,
 } from "@/lib/constants";
+import { discoverFiltersFromProfile } from "@/lib/format";
 import type {
   DiscoverFilters,
   ProfileCard as ProfileCardData,
@@ -27,10 +34,13 @@ import type {
 import { useApi } from "@/lib/use-api";
 
 export function DiscoverView() {
-  const [draft, setDraft] = useState<DiscoverFilters>(EMPTY_DISCOVER_FILTERS);
-  const [filters, setFilters] = useState<DiscoverFilters>(
-    EMPTY_DISCOVER_FILTERS,
-  );
+  const me = useApi("discover-profile", api.myProfile);
+  const [applied, setApplied] = useState<DiscoverFilters | null>(null);
+  const [draft, setDraft] = useState<DiscoverFilters | null>(null);
+  const preferences = me.data ? discoverFiltersFromProfile(me.data) : null;
+  const filters =
+    applied ?? preferences ?? (me.error ? EMPTY_DISCOVER_FILTERS : null);
+  const form = draft ?? filters ?? EMPTY_DISCOVER_FILTERS;
   const [activeTab, setActiveTab] = useState<string>("all");
   const [showMobileFilters, setShowMobileFilters] = useState(false);
   const [more, setMore] = useState<ProfileCardData[]>([]);
@@ -39,13 +49,14 @@ export function DiscoverView() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [moreError, setMoreError] = useState<string | null>(null);
 
-  const query = { ...filters, limit: DISCOVER_PAGE_SIZE };
-  const first = useApi(JSON.stringify(filters), () =>
+  const query = { ...(filters ?? EMPTY_DISCOVER_FILTERS), limit: DISCOVER_PAGE_SIZE };
+  const first = useApi(filters ? JSON.stringify(filters) : null, () =>
     api.discover({ ...query, page: 1 }),
   );
 
   function apply(next: DiscoverFilters) {
-    setFilters(next);
+    setDraft(next);
+    setApplied(next);
     setMore([]);
     setPage(1);
     setHasMore(null);
@@ -54,7 +65,6 @@ export function DiscoverView() {
   }
 
   function reset() {
-    setDraft(EMPTY_DISCOVER_FILTERS);
     apply(EMPTY_DISCOVER_FILTERS);
   }
 
@@ -75,7 +85,15 @@ export function DiscoverView() {
 
   const items = [...(first.data?.items ?? []), ...more];
   const canLoadMore = hasMore ?? first.data?.hasMore ?? false;
-  const filtered = Object.values(filters).some(Boolean);
+  const filtered = Object.values(filters ?? {}).some(Boolean);
+  const ageMinOptions = form.ageMax
+    ? PARTNER_AGE_OPTIONS.filter((age) => age <= Number(form.ageMax))
+    : PARTNER_AGE_OPTIONS;
+  const ageMaxOptions = form.ageMin
+    ? PARTNER_AGE_OPTIONS.filter((age) => age >= Number(form.ageMin))
+    : PARTNER_AGE_OPTIONS;
+
+  if (filters === null) return <PageLoader />;
 
   return (
     <div>
@@ -164,7 +182,7 @@ export function DiscoverView() {
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              apply(draft);
+              apply(form);
             }}
             className="mt-4 space-y-4"
           >
@@ -173,32 +191,41 @@ export function DiscoverView() {
               <div className="flex justify-between text-xs font-semibold text-foreground/80 mb-1.5">
                 <span>Age Range</span>
                 <span className="text-primary font-bold">
-                  {draft.ageMin || "22"} – {draft.ageMax || "32"}
+                  {form.ageMin || DISCOVER_FILTER_COPY.ageRangeFallbackMin} –{" "}
+                  {form.ageMax || DISCOVER_FILTER_COPY.ageRangeFallbackMax}
                 </span>
               </div>
               <div className="grid grid-cols-2 gap-2">
-                <input
-                  type="number"
-                  min={18}
-                  max={80}
-                  placeholder="22"
-                  value={draft.ageMin}
+                <Select
+                  aria-label={DISCOVER_FILTER_COPY.ageMin}
+                  value={form.ageMin}
                   onChange={(e) =>
-                    setDraft({ ...draft, ageMin: e.target.value })
+                    setDraft({ ...form, ageMin: e.target.value })
                   }
-                  className="w-full bg-background border border-input rounded-xl px-3 py-2 text-xs text-foreground outline-none focus:border-primary"
-                />
-                <input
-                  type="number"
-                  min={18}
-                  max={80}
-                  placeholder="32"
-                  value={draft.ageMax}
+                  className="text-xs py-2 rounded-xl"
+                >
+                  <option value="">{DISCOVER_FILTER_COPY.ageMin}</option>
+                  {ageMinOptions.map((age) => (
+                    <option key={age} value={age}>
+                      {age}
+                    </option>
+                  ))}
+                </Select>
+                <Select
+                  aria-label={DISCOVER_FILTER_COPY.ageMax}
+                  value={form.ageMax}
                   onChange={(e) =>
-                    setDraft({ ...draft, ageMax: e.target.value })
+                    setDraft({ ...form, ageMax: e.target.value })
                   }
-                  className="w-full bg-background border border-input rounded-xl px-3 py-2 text-xs text-foreground outline-none focus:border-primary"
-                />
+                  className="text-xs py-2 rounded-xl"
+                >
+                  <option value="">{DISCOVER_FILTER_COPY.ageMax}</option>
+                  {ageMaxOptions.map((age) => (
+                    <option key={age} value={age}>
+                      {age}
+                    </option>
+                  ))}
+                </Select>
               </div>
             </div>
 
@@ -208,77 +235,134 @@ export function DiscoverView() {
                 Location
               </label>
               <Select
-                value={draft.city}
-                onChange={(e) => setDraft({ ...draft, city: e.target.value })}
+                value={form.city}
+                onChange={(e) => setDraft({ ...form, city: e.target.value })}
                 className="text-xs py-2 rounded-xl"
               >
-                <option value="">Bengaluru</option>
-                {TOP_INDIAN_CITIES.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
+                <option value="">Any city</option>
+                {INDIAN_CITIES.map((item) => (
+                  <option key={`${item.state}-${item.city}`} value={item.city}>
+                    {item.city}
                   </option>
                 ))}
               </Select>
             </div>
 
-            {/* Community */}
+            <div>
+              <label className="block text-xs font-semibold text-foreground/80 mb-1.5">
+                Religion
+              </label>
+              <Select
+                value={form.religion}
+                onChange={(e) =>
+                  setDraft({ ...form, religion: e.target.value })
+                }
+                className="text-xs py-2 rounded-xl"
+              >
+                <option value="">Any</option>
+                {RELIGIONS_LIST.map((religion) => (
+                  <option key={religion} value={religion}>
+                    {religion}
+                  </option>
+                ))}
+              </Select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-foreground/80 mb-1.5">
+                {HOROSCOPE_COPY.filterLabel}
+              </label>
+              <Select
+                value={form.manglik}
+                onChange={(e) =>
+                  setDraft({ ...form, manglik: e.target.value })
+                }
+                className="text-xs py-2 rounded-xl"
+              >
+                <option value="">{HOROSCOPE_COPY.filterAny}</option>
+                {MANGLIK_FILTER_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </Select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-foreground/80 mb-1.5">
+                Mother tongue
+              </label>
+              <Select
+                value={form.motherTongue}
+                onChange={(e) =>
+                  setDraft({ ...form, motherTongue: e.target.value })
+                }
+                className="text-xs py-2 rounded-xl"
+              >
+                <option value="">Any</option>
+                {MOTHER_TONGUES.map((language) => (
+                  <option key={language} value={language}>
+                    {language}
+                  </option>
+                ))}
+              </Select>
+            </div>
+
             <div>
               <label className="block text-xs font-semibold text-foreground/80 mb-1.5">
                 Community
               </label>
               <Select
-                value={draft.community ?? ""}
+                value={form.community}
                 onChange={(e) =>
-                  setDraft({ ...draft, community: e.target.value })
+                  setDraft({ ...form, community: e.target.value })
                 }
                 className="text-xs py-2 rounded-xl"
               >
                 <option value="">Any</option>
-                {COMMUNITIES_LIST.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
+                {COMMUNITIES_LIST.map((community) => (
+                  <option key={community} value={community}>
+                    {community}
                   </option>
                 ))}
               </Select>
             </div>
 
-            {/* Education */}
             <div>
               <label className="block text-xs font-semibold text-foreground/80 mb-1.5">
                 Education
               </label>
               <Select
-                value={draft.education ?? ""}
+                value={form.education}
                 onChange={(e) =>
-                  setDraft({ ...draft, education: e.target.value })
+                  setDraft({ ...form, education: e.target.value })
                 }
                 className="text-xs py-2 rounded-xl"
               >
                 <option value="">Any</option>
-                {EDUCATION_LIST.map((edu) => (
-                  <option key={edu} value={edu}>
-                    {edu}
+                {EDUCATION_LIST.map((education) => (
+                  <option key={education} value={education}>
+                    {education}
                   </option>
                 ))}
               </Select>
             </div>
 
-            {/* Profession */}
             <div>
               <label className="block text-xs font-semibold text-foreground/80 mb-1.5">
                 Profession
               </label>
               <Select
-                value={draft.religion}
+                value={form.profession}
                 onChange={(e) =>
-                  setDraft({ ...draft, religion: e.target.value })
+                  setDraft({ ...form, profession: e.target.value })
                 }
                 className="text-xs py-2 rounded-xl"
               >
                 <option value="">Any</option>
-                {RELIGIONS_LIST.map((r) => (
-                  <option key={r} value={r}>
-                    {r}
+                {PROFESSIONS.map((profession) => (
+                  <option key={profession} value={profession}>
+                    {profession}
                   </option>
                 ))}
               </Select>

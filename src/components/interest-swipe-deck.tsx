@@ -7,7 +7,8 @@ import { INTERESTS_COPY, SWIPE_ACCEPT_PX } from "@/lib/constants";
 import { formatInterestQueue, formatLastActive, profileSnapshotFacts } from "@/lib/format";
 import type { InterestSwipeDeckProps, SwipeCardProps } from "@/lib/types";
 import { useIsMounted } from "@/lib/use-mounted";
-import { Avatar, Button, VerifiedBadge } from "./ui";
+import { VerificationBadges } from "./verification-badges";
+import { Avatar, Button } from "./ui";
 
 export function InterestSwipeDeck({
   interests,
@@ -131,7 +132,7 @@ function SwipeCard({ interest, onAccept, onDecline }: SwipeCardProps) {
             <span>
               {profile.fullName}, {profile.age}
             </span>
-            <VerifiedBadge />
+            <VerificationBadges trust={profile.trust} badges={profile.badges} />
           </h2>
           <Link
             href={`/profiles/${profile.userId}`}

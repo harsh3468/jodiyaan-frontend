@@ -1,10 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { JourneyStartCard } from "@/components/journey-start-card";
-import { RedirectIfSignedIn } from "@/components/redirect-if-signed-in";
-import { SiteFooter } from "@/components/site-footer";
-import { ButtonLink, Wordmark } from "@/components/ui";
 import {
   ABOUT_CONTENT,
   APPROACH_CONTENT,
@@ -14,6 +10,11 @@ import {
   STORIES_SECTION,
   SUCCESS_STORIES,
 } from "@/lib/constants";
+import { JourneyStartCard } from "@/components/journey-start-card";
+import { FloralSpray, Lotus, Marigold } from "@/components/ornaments";
+import { RedirectIfSignedIn } from "@/components/redirect-if-signed-in";
+import { SiteFooter } from "@/components/site-footer";
+import { ButtonLink, Wordmark } from "@/components/ui";
 
 export default function Home() {
   return (
@@ -60,6 +61,8 @@ export default function Home() {
       <main className="flex-1">
         {/* Full-Bleed Panoramic Hero Section */}
         <section className="relative w-full bg-[#FDF8F3] overflow-hidden pt-10 pb-16 lg:pt-16 lg:pb-24">
+          <FloralSpray className="pointer-events-none absolute left-0 top-6 hidden size-44 text-primary/20 motion-float lg:block" />
+          <Marigold className="pointer-events-none absolute bottom-10 left-[42%] hidden size-24 text-tertiary/50 motion-sway lg:block" />
           {/* Background Couple Photo with smooth gradient feathering on right side */}
           <div className="absolute inset-y-0 right-0 w-full lg:w-[48%] pointer-events-none select-none overflow-hidden hero-image-fade">
             <Image
@@ -80,7 +83,7 @@ export default function Home() {
 
           <div className="max-w-6xl mx-auto px-6 lg:px-12 relative z-10">
             {/* Left Headline Area */}
-            <div className="max-w-xl pt-4 pb-8 lg:pb-12">
+            <div className="max-w-xl motion-rise pt-4 pb-8 lg:pb-12">
               <p className="text-xs font-bold uppercase tracking-[0.25em] text-tertiary">
                 {HERO_CONTENT.badge}
               </p>
@@ -162,9 +165,10 @@ export default function Home() {
               {SUCCESS_STORIES.map((story) => (
                 <article
                   key={story.names}
-                  className="rounded-2xl border border-border bg-card p-6 shadow-sm"
+                  className="relative overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-sm motion-rise"
                 >
-                  <p className="text-sm leading-relaxed text-foreground/80">
+                  <Lotus className="pointer-events-none absolute -right-3 -top-2 size-16 text-tertiary/30" />
+                  <p className="relative text-sm leading-relaxed text-foreground/80">
                     “{story.quote}”
                   </p>
                   <p className="mt-5 font-heading text-sm font-bold text-primary">
@@ -177,8 +181,10 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="membership" className="scroll-mt-24 bg-primary px-6 py-16 text-primary-foreground lg:px-16">
-          <div className="mx-auto flex max-w-6xl flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+        <section id="membership" className="relative scroll-mt-24 overflow-hidden bg-primary px-6 py-16 text-primary-foreground lg:px-16">
+          <Marigold className="pointer-events-none absolute -right-6 -top-8 size-36 text-tertiary/40 motion-sway" />
+          <FloralSpray className="pointer-events-none absolute -bottom-16 -left-8 size-48 text-primary-foreground/15 motion-float" />
+          <div className="relative z-10 mx-auto flex max-w-6xl flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-2xl">
               <p className="text-xs font-bold uppercase tracking-[0.25em] text-tertiary">
                 {MEMBERSHIP_BANNER.badge}

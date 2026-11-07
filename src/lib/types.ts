@@ -7,6 +7,8 @@ export type MaritalStatus =
 export type ManagedBy = "self" | "parent" | "sibling" | "relative" | "friend";
 export type InterestStatus = "pending" | "accepted" | "declined" | "withdrawn";
 export type InterestDirection = "sent" | "received";
+export type VerificationKind = "government_id" | "work_id" | "business";
+export type VerificationStatus = "pending" | "verified" | "rejected";
 export type ReportReason =
   | "fake_profile"
   | "inappropriate_content"
@@ -25,6 +27,51 @@ export interface SessionUser {
 export interface AuthSession {
   accessToken: string;
   user: SessionUser;
+}
+
+export type VerificationStrength = "none" | "light" | "solid" | "full";
+
+export type ManglikStatus = "no" | "partial" | "yes";
+
+export interface HoroscopeSummary {
+  rashiIndex: number;
+  nakshatraIndex: number;
+  pada: number;
+  manglik: ManglikStatus;
+  birthCity: string;
+}
+
+export interface GunaKoota {
+  key: string;
+  score: number;
+  max: number;
+}
+
+export interface GunaMilan {
+  total: number;
+  max: number;
+  kootas: GunaKoota[];
+  yourManglik: ManglikStatus;
+  theirManglik: ManglikStatus;
+}
+
+export type HoroscopeMatchStatus =
+  | "ready"
+  | "add_birth_details"
+  | "their_birth_details_missing";
+
+export interface HoroscopeMatch {
+  status: HoroscopeMatchStatus;
+  gunaMilan: GunaMilan | null;
+}
+
+export interface VerificationTrust {
+  email: boolean;
+  linkedin: boolean;
+  workEmail: boolean;
+  business: boolean;
+  identity: boolean;
+  strength: VerificationStrength;
 }
 
 export interface ProfileCard {
@@ -49,6 +96,9 @@ export interface ProfileCard {
   partnerAgeMax?: number | null;
   photoUrl: string | null;
   lastActiveAt: string | null;
+  badges?: VerificationKind[];
+  trust?: VerificationTrust;
+  horoscope?: HoroscopeSummary | null;
 }
 
 export interface ProfileRelationship {
@@ -66,11 +116,17 @@ export interface ProfileDetail extends ProfileCard {
   partnerAgeMin: number | null;
   partnerAgeMax: number | null;
   relationship: ProfileRelationship | null;
+  horoscopeMatch?: HoroscopeMatch | null;
 }
 
-export interface OwnProfile extends Omit<ProfileDetail, "relationship"> {
+export interface OwnProfile extends Omit<ProfileDetail, "relationship" | "horoscopeMatch"> {
   dateOfBirth: string;
+  birthTime: string | null;
+  birthTimeUnknown: boolean;
+  birthCity: string | null;
   isVisible: boolean;
+  linkedinUrl: string | null;
+  workEmail: string | null;
 }
 
 export interface ProfileInput {
@@ -92,6 +148,10 @@ export interface ProfileInput {
   partnerAgeMin?: number;
   partnerAgeMax?: number;
   isVisible?: boolean;
+  linkedinUrl?: string;
+  birthTime?: string | null;
+  birthTimeUnknown?: boolean;
+  birthCity?: string | null;
 }
 
 export interface Paginated<T> {
@@ -153,6 +213,9 @@ export interface ProfileFormState {
   about: string;
   partnerAgeMin: string;
   partnerAgeMax: string;
+  birthTime: string;
+  birthTimeUnknown: boolean;
+  birthCity: string;
 }
 
 export interface ProfileFormProps {
@@ -166,8 +229,37 @@ export interface DiscoverFilters {
   ageMax: string;
   city: string;
   religion: string;
-  community?: string;
-  education?: string;
+  motherTongue: string;
+  community: string;
+  education: string;
+  profession: string;
+  manglik: string;
+}
+
+export interface VerificationRecord {
+  id: string;
+  kind: VerificationKind;
+  status: VerificationStatus;
+  reviewerNote: string | null;
+  submittedAt: string;
+  reviewedAt: string | null;
+}
+
+export interface VerificationReview extends VerificationRecord {
+  userId: string;
+  fullName: string;
+  documentUrl: string;
+}
+
+export interface VerificationBadgesProps {
+  trust?: VerificationTrust;
+  badges?: VerificationKind[];
+  className?: string;
+}
+
+export interface WorkEmailCode {
+  message: string;
+  expiresInSeconds: number;
 }
 
 export interface OnboardingStep {
@@ -235,4 +327,32 @@ export interface InterestListProps {
   tab: InterestTab;
   busyId: string | null;
   onWithdraw: (interest: InterestView) => void;
+}
+
+export interface ChoiceFieldProps {
+  label: string;
+  hint?: string;
+  value: string;
+  options: readonly string[];
+  onChange: (value: string) => void;
+  required?: boolean;
+  placeholder?: string;
+  otherPlaceholder?: string;
+  maxLength?: number;
+}
+
+export interface IndianCity {
+  city: string;
+  state: string;
+}
+
+export interface HoroscopeMatchProps {
+  religion: string | null;
+  horoscope?: HoroscopeSummary | null;
+  match?: HoroscopeMatch | null;
+  isOwn?: boolean;
+}
+
+export interface OrnamentProps {
+  className?: string;
 }

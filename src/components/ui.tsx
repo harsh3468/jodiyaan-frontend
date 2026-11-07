@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ComponentProps } from "react";
 import {
-  BadgeCheck,
   ChevronDown,
   HeartHandshake,
   Loader2,
@@ -58,24 +57,6 @@ export function AppIcon({
       height={size}
       className={cx("rounded-xl object-cover shadow-sm", className)}
     />
-  );
-}
-
-export function VerifiedBadge({
-  className,
-  title = "Verified profile",
-}: {
-  className?: string;
-  title?: string;
-}) {
-  return (
-    <span
-      title={title}
-      aria-label={title}
-      className={cx("inline-flex items-center text-tertiary", className)}
-    >
-      <BadgeCheck className="size-4 shrink-0 fill-tertiary/20" />
-    </span>
   );
 }
 

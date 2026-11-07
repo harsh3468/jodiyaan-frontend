@@ -3,13 +3,18 @@
 import Link from "next/link";
 import { GraduationCap, Heart, Ruler } from "lucide-react";
 import { formatHeight, formatLastActive } from "@/lib/format";
+import { formatHoroscopeBadge } from "@/lib/horoscope";
 import type { ProfileCard as ProfileCardData } from "@/lib/types";
 import { useIsMounted } from "@/lib/use-mounted";
-import { Avatar, VerifiedBadge } from "./ui";
+import { VerificationBadges } from "./verification-badges";
+import { Avatar } from "./ui";
 
 export function ProfileCard({ profile }: { profile: ProfileCardData }) {
   const isMounted = useIsMounted();
   const active = isMounted ? formatLastActive(profile.lastActiveAt) : null;
+  const horoscope = profile.horoscope
+    ? formatHoroscopeBadge(profile.horoscope)
+    : null;
 
   const firstName = profile.fullName.split(" ")[0];
   const lastInitial = profile.fullName.split(" ")[1]?.charAt(0);
@@ -53,7 +58,7 @@ export function ProfileCard({ profile }: { profile: ProfileCardData }) {
             <h2 className="font-heading text-base font-bold text-foreground">
               {displayName} {profile.age}
             </h2>
-            <VerifiedBadge />
+            <VerificationBadges trust={profile.trust} badges={profile.badges} />
           </div>
 
           {/* Profession & City on separate lines as in UI kit */}
@@ -63,6 +68,11 @@ export function ProfileCard({ profile }: { profile: ProfileCardData }) {
           <p className="text-xs text-muted-foreground font-medium">
             {profile.city}
           </p>
+          {horoscope && (
+            <p className="text-xs font-medium text-foreground/80 mt-1">
+              {horoscope}
+            </p>
+          )}
 
           {/* Education & Height with iconography */}
           <div className="flex items-center gap-4 text-xs text-foreground/80 font-medium mt-2.5 pt-2 border-t border-border/50">

@@ -2,7 +2,15 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import { api, ApiError } from "@/lib/api";
+import { HOROSCOPE_COPY, PHOTO_MAX_MB, VERIFICATION_COPY } from "@/lib/constants";
+import { compact, formatHeight } from "@/lib/format";
+import { isHinduReligion } from "@/lib/horoscope";
+import type { OwnProfile } from "@/lib/types";
+import { useApi } from "@/lib/use-api";
 import { useAuth } from "@/components/auth-provider";
+import { HoroscopeMatch } from "@/components/horoscope-match";
+import { Marigold } from "@/components/ornaments";
 import {
   Avatar,
   Button,
@@ -10,13 +18,8 @@ import {
   Notice,
   PageHeader,
   PageLoader,
-  VerifiedBadge,
 } from "@/components/ui";
-import { api, ApiError } from "@/lib/api";
-import { PHOTO_MAX_MB } from "@/lib/constants";
-import { compact, formatHeight } from "@/lib/format";
-import type { OwnProfile } from "@/lib/types";
-import { useApi } from "@/lib/use-api";
+import { VerificationBadges } from "@/components/verification-badges";
 
 export function MeView() {
   const { user, signOut } = useAuth();
@@ -65,6 +68,9 @@ export function MeView() {
     !me.photoUrl && "a photo",
     !me.about && "a few lines about you",
     !me.profession && "your profession",
+    isHinduReligion(me.religion) &&
+      !me.horoscope &&
+      HOROSCOPE_COPY.missingPhrase,
   ].filter(Boolean);
 
   return (
@@ -114,7 +120,7 @@ export function MeView() {
           <div>
             <h2 className="font-heading text-3xl font-bold text-foreground flex items-center gap-2">
               <span>{me.fullName}, {me.age}</span>
-              <VerifiedBadge />
+              <VerificationBadges trust={me.trust} badges={me.badges} />
             </h2>
             <p className="mt-1 text-muted-foreground">
               {compact(me.city, formatHeight(me.heightCm), me.profession)}
@@ -128,8 +134,37 @@ export function MeView() {
             </Notice>
           )}
 
+          <HoroscopeMatch
+            religion={me.religion}
+            horoscope={me.horoscope}
+            isOwn
+          />
+
+          {me.trust?.strength !== "full" && (
+            <section className="relative overflow-hidden rounded-3xl border border-primary/20 bg-card p-6 shadow-sm">
+              <Marigold className="pointer-events-none absolute -right-5 -top-5 size-28 text-tertiary/40 motion-sway" />
+              <p className="relative text-xs font-bold uppercase tracking-[0.2em] text-tertiary">
+                {VERIFICATION_COPY.inviteEyebrow}
+              </p>
+              <h3 className="relative mt-1 font-heading text-2xl font-bold text-foreground">
+                {VERIFICATION_COPY.inviteTitle}
+              </h3>
+              <p className="relative mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
+                {VERIFICATION_COPY.inviteBody}
+              </p>
+              <div className="relative mt-4">
+                <ButtonLink href="/verification">{VERIFICATION_COPY.inviteCta}</ButtonLink>
+              </div>
+            </section>
+          )}
+
           <div className="flex flex-wrap gap-2">
             <ButtonLink href="/me/edit" variant="primary">Edit profile</ButtonLink>
+            {me.trust?.strength === "full" && (
+              <ButtonLink href="/verification" variant="secondary">
+                {VERIFICATION_COPY.profileLink}
+              </ButtonLink>
+            )}
             <ButtonLink href={`/profiles/${me.userId}`} variant="secondary">
               See public view
             </ButtonLink>

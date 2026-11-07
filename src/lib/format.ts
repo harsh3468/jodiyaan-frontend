@@ -1,11 +1,25 @@
-import { INTERESTS_COPY, PROFILE_FACT_LABELS } from "./constants";
+import {
+  BUSINESS_PROFESSIONS,
+  IDENTITY_PROFESSIONS,
+  INDIAN_CITIES,
+  INTERESTS_COPY,
+  OTHER_OPTION,
+  PROFILE_FACT_LABELS,
+  EMPTY_DISCOVER_FILTERS,
+  LINKEDIN_PROFILE_PATTERN,
+  PERSONAL_EMAIL_DOMAINS,
+  VERIFICATION_HINTS,
+} from "./constants";
 import type {
+  DiscoverFilters,
   Gender,
   ManagedBy,
   MaritalStatus,
+  OwnProfile,
   ProfileCard,
   ProfileFact,
   ReportReason,
+  VerificationKind,
 } from "./types";
 
 export const MARITAL_STATUS_LABELS: Record<MaritalStatus, string> = {
@@ -36,6 +50,63 @@ export const REPORT_REASON_LABELS: Record<ReportReason, string> = {
   already_married: "Already married",
   other: "Something else",
 };
+
+export function verificationKindForProfession(
+  profession: string | null | undefined,
+): VerificationKind | null {
+  const value = profession?.trim() ?? "";
+  if (!value) return null;
+  if ((BUSINESS_PROFESSIONS as readonly string[]).includes(value)) {
+    return "business";
+  }
+  if ((IDENTITY_PROFESSIONS as readonly string[]).includes(value)) {
+    return "government_id";
+  }
+  return "work_id";
+}
+
+export function isLinkedInUrl(value: string): boolean {
+  const trimmed = value.trim();
+  return trimmed.length === 0 || LINKEDIN_PROFILE_PATTERN.test(trimmed);
+}
+
+export function discoverFiltersFromProfile(profile: OwnProfile): DiscoverFilters {
+  return {
+    ...EMPTY_DISCOVER_FILTERS,
+    ageMin: profile.partnerAgeMin != null ? String(profile.partnerAgeMin) : "",
+    ageMax: profile.partnerAgeMax != null ? String(profile.partnerAgeMax) : "",
+  };
+}
+
+export function isPersonalEmail(value: string): boolean {
+  const email = value.trim().toLowerCase();
+  const at = email.indexOf("@");
+  if (at < 1 || at !== email.lastIndexOf("@")) return false;
+  const domain = email.slice(at + 1);
+  if (!domain || domain.startsWith(".") || domain.endsWith(".")) return false;
+  return PERSONAL_EMAIL_DOMAINS.some(
+    (blocked) => domain === blocked || domain.endsWith(`.${blocked}`),
+  );
+}
+
+export function verificationHint(profession: string): string | undefined {
+  const kind = verificationKindForProfession(profession);
+  return kind ? VERIFICATION_HINTS[kind] : undefined;
+}
+
+export function stateForCity(city: string): string | null {
+  const match = INDIAN_CITIES.find((item) => item.city === city);
+  return match ? match.state : null;
+}
+
+export function isListedCity(city: string): boolean {
+  return INDIAN_CITIES.some((item) => item.city === city);
+}
+
+export function selectChoice(options: readonly string[], value: string): string {
+  if (!value || options.includes(value)) return value;
+  return OTHER_OPTION;
+}
 
 export function formatHeight(cm: number | null): string | null {
   if (!cm) return null;

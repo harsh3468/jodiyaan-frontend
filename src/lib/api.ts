@@ -13,6 +13,11 @@ import type {
   ProfileInput,
   ReportReason,
   SessionUser,
+  VerificationKind,
+  VerificationRecord,
+  VerificationReview,
+  VerificationStatus,
+  WorkEmailCode,
 } from "./types";
 
 const API_URL = (
@@ -103,6 +108,31 @@ export const api = {
     form.append("photo", file);
     return request<OwnProfile>("POST", "/profiles/me/photo", { form });
   },
+  requestWorkEmail: (email: string) =>
+    request<WorkEmailCode>("POST", "/profiles/me/work-email/request", {
+      body: { email },
+    }),
+  verifyWorkEmail: (email: string, code: string) =>
+    request<OwnProfile>("POST", "/profiles/me/work-email/verify", {
+      body: { email, code },
+    }),
+  myVerifications: () =>
+    request<VerificationRecord[]>("GET", "/verifications/me"),
+  submitVerification: (kind: VerificationKind, file: File) => {
+    const form = new FormData();
+    form.append("kind", kind);
+    form.append("document", file);
+    return request<VerificationRecord>("POST", "/verifications/me", { form });
+  },
+  verificationQueue: () =>
+    request<VerificationReview[]>("GET", "/verifications/queue"),
+  reviewVerification: (
+    id: string,
+    status: Extract<VerificationStatus, "verified" | "rejected">,
+  ) =>
+    request<VerificationReview>("PATCH", `/verifications/${id}`, {
+      body: { status },
+    }),
   discover: (query: Query) =>
     request<Paginated<ProfileCard>>("GET", "/profiles/discover", { query }),
   profile: (userId: string) =>

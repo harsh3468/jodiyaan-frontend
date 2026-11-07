@@ -9,8 +9,8 @@ import {
   Button,
   Notice,
   PageLoader,
-  VerifiedBadge,
 } from "@/components/ui";
+import { VerificationBadges } from "@/components/verification-badges";
 import { api, ApiError } from "@/lib/api";
 import {
   CHAT_COMPOSER_HINT,
@@ -167,7 +167,7 @@ export function ChatView() {
           <div className="min-w-0">
             <p className="flex items-center gap-1 font-heading text-sm font-bold text-foreground">
               <span className="truncate">{name}</span>
-              <VerifiedBadge />
+              <VerificationBadges trust={profile?.trust} badges={profile?.badges} />
             </p>
             <p className="truncate text-xs text-muted-foreground">
               {subtitle || "View profile"}

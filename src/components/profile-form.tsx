@@ -2,22 +2,35 @@
 
 import { ArrowRight } from "lucide-react";
 import { useState } from "react";
-import { Button, Field, Input, Notice, Select, Textarea } from "@/components/ui";
 import { ApiError } from "@/lib/api";
 import {
-  COMMUNITIES_LIST,
   ANNUAL_INCOME_OPTIONS,
+  CITY_GROUPS,
+  COMMUNITIES_LIST,
+  EDIT_PROFILE_TABS,
   EDUCATION_LIST,
   HEIGHTS_CM,
+  INDIAN_STATES,
+  MOTHER_TONGUES,
   ONBOARDING_STEPS,
+  OTHER_OPTION,
+  PARTNER_AGE_OPTIONS,
+  PROFESSIONS,
+  PROFILE_FORM_COPY,
   PROFILE_TEXT_FIELDS,
   RELIGIONS_LIST,
+  HINDU_RELIGION,
+  HOROSCOPE_COPY,
 } from "@/lib/constants";
 import {
   formatHeight,
+  isListedCity,
   MANAGED_BY_LABELS,
   MARITAL_STATUS_LABELS,
+  stateForCity,
+  verificationHint,
 } from "@/lib/format";
+import { isHinduReligion } from "@/lib/horoscope";
 import type {
   ManagedBy,
   OwnProfile,
@@ -25,11 +38,13 @@ import type {
   ProfileFormState,
   ProfileInput,
 } from "@/lib/types";
+import { ChoiceField } from "@/components/choice-field";
+import { Button, Field, Input, Notice, Select, Textarea } from "@/components/ui";
 
 function initialState(profile?: OwnProfile): ProfileFormState {
   let savedGender: "male" | "female" = "female";
   let savedManagedBy: ManagedBy = "self";
-  let savedReligion = "Hindu";
+  let savedReligion = HINDU_RELIGION;
   let savedPartnerAgeMin = "";
   let savedPartnerAgeMax = "";
 
@@ -82,6 +97,9 @@ function initialState(profile?: OwnProfile): ProfileFormState {
     partnerAgeMax: profile?.partnerAgeMax
       ? String(profile.partnerAgeMax)
       : savedPartnerAgeMax,
+    birthTime: profile?.birthTime?.slice(0, 5) ?? "",
+    birthTimeUnknown: profile?.birthTimeUnknown ?? false,
+    birthCity: profile?.birthCity ?? "",
   };
 }
 
@@ -99,6 +117,9 @@ function toInput(state: ProfileFormState, isCreate: boolean): ProfileInput {
   for (const field of ["heightCm", "partnerAgeMin", "partnerAgeMax"] as const) {
     if (state[field]) input[field] = Number(state[field]);
   }
+  input.birthTimeUnknown = state.birthTimeUnknown;
+  input.birthTime = state.birthTimeUnknown ? "" : state.birthTime;
+  input.birthCity = state.birthCity;
   return input as unknown as ProfileInput;
 }
 
@@ -113,6 +134,8 @@ export function ProfileForm({
   );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState("about");
+  const showSection = (id: string) => isCreate || activeTab === id;
 
   const set =
     <K extends keyof ProfileFormState>(key: K) =>
@@ -126,8 +149,39 @@ export function ProfileForm({
         [key]: event.target.value as ProfileFormState[K],
       }));
 
+  const setValue =
+    <K extends keyof ProfileFormState>(key: K) =>
+    (value: ProfileFormState[K]) =>
+      setState((current) => ({ ...current, [key]: value }));
+
+  function setCity(city: string) {
+    const matchedState = stateForCity(city);
+    setState((current) => ({
+      ...current,
+      city,
+      ...(matchedState ? { state: matchedState } : {}),
+    }));
+  }
+
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
+    if (
+      state.partnerAgeMin &&
+      state.partnerAgeMax &&
+      Number(state.partnerAgeMin) > Number(state.partnerAgeMax)
+    ) {
+      setError(PROFILE_FORM_COPY.ageOrderError);
+      return;
+    }
+    if (
+      isHinduReligion(state.religion) &&
+      !state.birthTimeUnknown &&
+      state.birthTime &&
+      !state.birthCity
+    ) {
+      setError(HOROSCOPE_COPY.timeNeedsCity);
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
@@ -138,9 +192,40 @@ export function ProfileForm({
     }
   }
 
+  const showCustomCity = Boolean(state.city) && !isListedCity(state.city);
+  const citySelectValue = showCustomCity ? OTHER_OPTION : state.city;
+  const ageFromOptions = state.partnerAgeMax
+    ? PARTNER_AGE_OPTIONS.filter((age) => age <= Number(state.partnerAgeMax))
+    : PARTNER_AGE_OPTIONS;
+  const ageToOptions = state.partnerAgeMin
+    ? PARTNER_AGE_OPTIONS.filter((age) => age >= Number(state.partnerAgeMin))
+    : PARTNER_AGE_OPTIONS;
+
   return (
     <form onSubmit={handleSubmit} className="space-y-8">
-      {/* Step 1: Basic Info */}
+      {!isCreate && (
+        <div className="flex gap-6 overflow-x-auto border-b border-border text-sm font-semibold">
+          {EDIT_PROFILE_TABS.map((tab) => {
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`shrink-0 pb-3 transition-colors ${
+                  active
+                    ? "border-b-2 border-primary text-primary"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {showSection("about") && (
       <div className="space-y-4">
         <div className="flex items-center gap-2.5 pb-2 border-b border-border">
           <span className="size-6 rounded-full bg-primary text-primary-foreground text-xs font-bold flex items-center justify-center">
@@ -246,10 +331,74 @@ export function ProfileForm({
               ))}
             </Select>
           </Field>
+
+          {isHinduReligion(state.religion) && (
+            <div className="md:col-span-2 space-y-4 rounded-xl border border-border bg-secondary/30 p-4">
+              <div>
+                <p className="text-sm font-semibold text-foreground">
+                  {HOROSCOPE_COPY.sectionTitle}
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                  {HOROSCOPE_COPY.formHint}
+                </p>
+              </div>
+              <div className="grid md:grid-cols-2 gap-4">
+                <Field label={HOROSCOPE_COPY.birthTime}>
+                  <Input
+                    type="time"
+                    value={state.birthTime}
+                    disabled={state.birthTimeUnknown}
+                    onChange={set("birthTime")}
+                  />
+                </Field>
+                <Field
+                  label={HOROSCOPE_COPY.birthCity}
+                  hint={HOROSCOPE_COPY.birthCityHint}
+                >
+                  <Select
+                    value={state.birthCity}
+                    onChange={(event) =>
+                      setState((current) => ({
+                        ...current,
+                        birthCity: event.target.value,
+                      }))
+                    }
+                  >
+                    <option value="">{HOROSCOPE_COPY.birthCityPlaceholder}</option>
+                    {CITY_GROUPS.map((group) => (
+                      <optgroup key={group.state} label={group.state}>
+                        {group.cities.map((city) => (
+                          <option key={`${group.state}-${city}`} value={city}>
+                            {city}
+                          </option>
+                        ))}
+                      </optgroup>
+                    ))}
+                  </Select>
+                </Field>
+              </div>
+              <label className="flex items-center gap-2 text-sm text-foreground">
+                <input
+                  type="checkbox"
+                  className="size-4 accent-primary"
+                  checked={state.birthTimeUnknown}
+                  onChange={(event) =>
+                    setState((current) => ({
+                      ...current,
+                      birthTimeUnknown: event.target.checked,
+                      birthTime: event.target.checked ? "" : current.birthTime,
+                    }))
+                  }
+                />
+                <span>{HOROSCOPE_COPY.birthTimeUnknown}</span>
+              </label>
+            </div>
+          )}
         </div>
       </div>
+      )}
 
-      {/* Step 2: Personal & Background */}
+      {showSection("family") && (
       <div className="space-y-4 pt-2">
         <div className="flex items-center gap-2.5 pb-2 border-b border-border">
           <span className="size-6 rounded-full bg-primary text-primary-foreground text-xs font-bold flex items-center justify-center">
@@ -261,53 +410,70 @@ export function ProfileForm({
         </div>
 
         <div className="grid md:grid-cols-2 gap-4">
-          <Field label="Community / Caste (Optional)">
-            <Input
-              placeholder="e.g. Agarwal, Brahmin, Khatri"
-              list="community-options"
-              maxLength={60}
-              value={state.community}
-              onChange={set("community")}
-            />
-            <datalist id="community-options">
-              {COMMUNITIES_LIST.map((c) => (
-                <option key={c} value={c} />
+          <ChoiceField
+            label="Community / Caste (Optional)"
+            placeholder={PROFILE_FORM_COPY.communityPlaceholder}
+            maxLength={60}
+            options={COMMUNITIES_LIST}
+            value={state.community}
+            onChange={setValue("community")}
+          />
+
+          <ChoiceField
+            label="Mother tongue"
+            placeholder={PROFILE_FORM_COPY.motherTonguePlaceholder}
+            maxLength={40}
+            options={MOTHER_TONGUES}
+            value={state.motherTongue}
+            onChange={setValue("motherTongue")}
+          />
+
+          <Field label="Current city" hint={PROFILE_FORM_COPY.cityHint}>
+            <Select
+              required={!showCustomCity}
+              value={citySelectValue}
+              onChange={(event) => setCity(event.target.value)}
+            >
+              <option value="">{PROFILE_FORM_COPY.cityPlaceholder}</option>
+              {CITY_GROUPS.map((group) => (
+                <optgroup key={group.state} label={group.state}>
+                  {group.cities.map((city) => (
+                    <option key={city} value={city}>
+                      {city}
+                    </option>
+                  ))}
+                </optgroup>
               ))}
-            </datalist>
+              <option value={OTHER_OPTION}>{OTHER_OPTION}</option>
+            </Select>
+            {showCustomCity && (
+              <Input
+                className="mt-2"
+                required
+                minLength={2}
+                maxLength={60}
+                placeholder={PROFILE_FORM_COPY.cityOther}
+                value={state.city === OTHER_OPTION ? "" : state.city}
+                onChange={(event) =>
+                  setCity(event.target.value || OTHER_OPTION)
+                }
+              />
+            )}
           </Field>
 
-          <Field label="Mother tongue">
-            <Input
-              maxLength={40}
-              placeholder="e.g. Hindi, Punjabi, Bengali"
-              value={state.motherTongue}
-              onChange={set("motherTongue")}
-            />
-          </Field>
-
-          <Field label="Current city">
-            <Input
-              required
-              minLength={2}
-              maxLength={60}
-              placeholder="e.g. Bengaluru, Mumbai, Pune"
-              value={state.city}
-              onChange={set("city")}
-            />
-          </Field>
-
-          <Field label="State / Region">
-            <Input
-              maxLength={60}
-              placeholder="e.g. Karnataka, Maharashtra"
-              value={state.state}
-              onChange={set("state")}
-            />
-          </Field>
+          <ChoiceField
+            label="State / Region"
+            placeholder={PROFILE_FORM_COPY.statePlaceholder}
+            maxLength={60}
+            options={INDIAN_STATES}
+            value={state.state}
+            onChange={setValue("state")}
+          />
         </div>
       </div>
+      )}
 
-      {/* Step 3: Education & Career */}
+      {showSection("education") && (
       <div className="space-y-4 pt-2">
         <div className="flex items-center gap-2.5 pb-2 border-b border-border">
           <span className="size-6 rounded-full bg-primary text-primary-foreground text-xs font-bold flex items-center justify-center">
@@ -319,29 +485,24 @@ export function ProfileForm({
         </div>
 
         <div className="grid md:grid-cols-2 gap-4">
-          <Field label="Highest education">
-            <Input
-              maxLength={120}
-              placeholder="e.g. B.Tech (IIT), MBA (IIM)"
-              list="education-options"
-              value={state.education}
-              onChange={set("education")}
-            />
-            <datalist id="education-options">
-              {EDUCATION_LIST.map((edu) => (
-                <option key={edu} value={edu} />
-              ))}
-            </datalist>
-          </Field>
+          <ChoiceField
+            label="Highest education"
+            placeholder={PROFILE_FORM_COPY.educationPlaceholder}
+            maxLength={120}
+            options={EDUCATION_LIST}
+            value={state.education}
+            onChange={setValue("education")}
+          />
 
-          <Field label="Profession / Occupation">
-            <Input
-              maxLength={120}
-              placeholder="e.g. Software Engineer, Doctor, CA"
-              value={state.profession}
-              onChange={set("profession")}
-            />
-          </Field>
+          <ChoiceField
+            label="Profession / Occupation"
+            hint={verificationHint(state.profession)}
+            placeholder={PROFILE_FORM_COPY.professionPlaceholder}
+            maxLength={120}
+            options={PROFESSIONS}
+            value={state.profession}
+            onChange={setValue("profession")}
+          />
 
           <Field label="Annual income" hint="Shown as salary on your profile.">
             <Select value={state.annualIncome} onChange={set("annualIncome")}>
@@ -355,17 +516,20 @@ export function ProfileForm({
           </Field>
         </div>
       </div>
+      )}
 
-      {/* Step 4: Family & Personal Note */}
+      {showSection("about") && (
       <div className="space-y-4 pt-2">
-        <div className="flex items-center gap-2.5 pb-2 border-b border-border">
-          <span className="size-6 rounded-full bg-primary text-primary-foreground text-xs font-bold flex items-center justify-center">
-            {ONBOARDING_STEPS[3].id}
-          </span>
-          <h2 className="text-sm font-bold uppercase tracking-wider text-foreground">
-            {ONBOARDING_STEPS[3].label} · {ONBOARDING_STEPS[3].sublabel}
-          </h2>
-        </div>
+        {isCreate && (
+          <div className="flex items-center gap-2.5 pb-2 border-b border-border">
+            <span className="size-6 rounded-full bg-primary text-primary-foreground text-xs font-bold flex items-center justify-center">
+              {ONBOARDING_STEPS[3].id}
+            </span>
+            <h2 className="text-sm font-bold uppercase tracking-wider text-foreground">
+              {ONBOARDING_STEPS[3].label} · {ONBOARDING_STEPS[3].sublabel}
+            </h2>
+          </div>
+        )}
 
         <Field
           label="About you"
@@ -380,8 +544,9 @@ export function ProfileForm({
           />
         </Field>
       </div>
+      )}
 
-      {/* Step 5: Partner Preferences */}
+      {showSection("partner") && (
       <div className="space-y-4 pt-2">
         <div className="flex items-center gap-2.5 pb-2 border-b border-border">
           <span className="size-6 rounded-full bg-primary text-primary-foreground text-xs font-bold flex items-center justify-center">
@@ -394,27 +559,31 @@ export function ProfileForm({
 
         <div className="grid grid-cols-2 gap-4">
           <Field label="Partner age from">
-            <Input
-              type="number"
-              min={18}
-              max={80}
-              placeholder="22"
+            <Select
               value={state.partnerAgeMin}
               onChange={set("partnerAgeMin")}
-            />
+            >
+              <option value="">{PROFILE_FORM_COPY.agePlaceholder}</option>
+              {ageFromOptions.map((age) => (
+                <option key={age} value={age}>
+                  {age}
+                </option>
+              ))}
+            </Select>
           </Field>
           <Field label="Partner age to">
-            <Input
-              type="number"
-              min={18}
-              max={80}
-              placeholder="32"
-              value={state.partnerAgeMax}
-              onChange={set("partnerAgeMax")}
-            />
+            <Select value={state.partnerAgeMax} onChange={set("partnerAgeMax")}>
+              <option value="">{PROFILE_FORM_COPY.agePlaceholder}</option>
+              {ageToOptions.map((age) => (
+                <option key={age} value={age}>
+                  {age}
+                </option>
+              ))}
+            </Select>
           </Field>
         </div>
       </div>
+      )}
 
       {error && <Notice tone="error">{error}</Notice>}
 

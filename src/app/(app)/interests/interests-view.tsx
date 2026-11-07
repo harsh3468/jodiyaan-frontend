@@ -11,8 +11,8 @@ import {
   Notice,
   PageHeader,
   PageLoader,
-  VerifiedBadge,
 } from "@/components/ui";
+import { VerificationBadges } from "@/components/verification-badges";
 import { api, ApiError } from "@/lib/api";
 import { INTERESTS_COPY, SENT_STATUS_CONFIG } from "@/lib/constants";
 import { compact } from "@/lib/format";
@@ -183,7 +183,10 @@ function InterestList({
                       ? `${interest.profile.fullName}, ${interest.profile.age}`
                       : name}
                   </span>
-                  <VerifiedBadge />
+                  <VerificationBadges
+                    trust={interest.profile?.trust}
+                    badges={interest.profile?.badges}
+                  />
                 </p>
                 <p className="mt-0.5 truncate text-xs text-muted-foreground">
                   {compact(
