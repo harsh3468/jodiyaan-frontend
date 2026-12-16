@@ -11,6 +11,9 @@ import type {
   ProfileCard,
   ProfileDetail,
   ProfileInput,
+  LaunchInterestInput,
+  LaunchInterestResult,
+  LaunchInterestSummary,
   ReportReason,
   SessionUser,
   VerificationKind,
@@ -181,4 +184,8 @@ export const api = {
     request<{ message: string }>("POST", "/reports", {
       body: { userId, reason, details: details || undefined },
     }),
+
+  joinLaunch: (input: LaunchInterestInput) =>
+    request<LaunchInterestResult>("POST", "/launch", { body: input }),
+  launchInterest: () => request<LaunchInterestSummary>("GET", "/launch"),
 };

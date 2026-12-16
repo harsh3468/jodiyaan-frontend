@@ -46,16 +46,16 @@ export const APPROACH_CONTENT = {
   title: "Tradition, with a Modern Touch",
   description:
     "We combine India's rich cultural heritage with modern technology to help you find a meaningful and lasting relationship. Built for individuals and families who value respect, trust, and shared values.",
-  ctaText: "Know More →",
-  ctaHref: "/discover",
+  ctaText: "Join the list",
+  ctaHref: "/#join",
   imageSrc: "/images/heritage-palace.jpg",
   imageAlt: "Carved Indian heritage palace mandap with floral marigold decorations",
 } as const;
 
 export const LANDING_NAV_ITEMS = [
-  { href: "/discover", label: "Find Matches" },
+  { href: "/#approach", label: "Our Approach" },
   { href: "/#stories", label: "Success Stories" },
-  { href: "/#membership", label: "Membership" },
+  { href: "/#join", label: "Join" },
   { href: "/#about", label: "About" },
 ] as const;
 
@@ -95,13 +95,75 @@ export const SUCCESS_STORIES: StoryCard[] = [
 ];
 
 export const MEMBERSHIP_BANNER = {
-  badge: "Membership",
-  title: "Create an account. Chat only after you both say yes.",
+  badge: "Early list",
+  title: "Tell us you are interested. We will invite you when introductions open.",
   description:
-    "Sign-in is a one-time email code. The first account creates your profile, and messages open only on a mutual match.",
-  cta: "Create your account",
-  href: "/login?intent=onboarding",
-  points: ["Email code, no password", "Interest before chat", "You choose who can see you"],
+    "An email and a few details are enough. We use them to see who is waiting, which cities, and whether families or individuals are looking.",
+  cta: "Join the list",
+  href: "/#join",
+  points: ["No account yet", "Your city and who it is for", "One email when we open"],
+} as const;
+
+export const LAUNCH_JOIN_HREF = "/#join";
+export const LAUNCH_CITY_MAX_LENGTH = 60;
+export const LAUNCH_EMAIL_MAX_LENGTH = 254;
+export const LAUNCH_MESSAGE_MAX_LENGTH = 500;
+
+export const LAUNCH_SPEECH_LANGS = [
+  { value: "en-IN", label: "English" },
+  { value: "hi-IN", label: "हिंदी" },
+] as const;
+
+export const LAUNCH_INTEREST_COPY = {
+  headerCta: "Join",
+  eyebrow: "Opening soon",
+  title: "Join the early list",
+  subtitle: "A few details so we can see who is waiting, and where.",
+  lookingFor: "I am looking for a",
+  bride: "Bride",
+  groom: "Groom",
+  profileFor: "This profile is for",
+  city: "City",
+  cityPlaceholder: "Select your city",
+  cityOther: "Your city",
+  cityOtherPlaceholder: "City you live in",
+  email: "Email",
+  emailPlaceholder: "you@email.com",
+  messageLabel: "In your words",
+  messagePlaceholder: "Tell us what you are looking for, or tap speak.",
+  speak: "Speak your interest",
+  stopSpeaking: "Stop",
+  listening: "Listening… your words will show below.",
+  speakHint: "Optional. Speak in English or Hindi, then edit the text if you want.",
+  speakUnsupported: "Speaking isn’t available in this browser. You can type instead.",
+  speakDenied: "Allow the microphone to speak your interest.",
+  speakError: "We couldn’t hear that. Try again, or type it.",
+  submit: "Join the list",
+  emailInvalid: "Enter a valid email address.",
+  cityRequired: "Choose the city you live in.",
+  genericError: "Could not save your interest. Please try again.",
+  joinedTitle: "You're on the list",
+  joinedBody: "We'll write to this email when introductions open in your city.",
+  alreadyTitle: "You're already on the list",
+  alreadyBody: "We'll use the details you shared earlier.",
+  privacy: "We only use this to see who is interested and to invite you. No account, no spam.",
+} as const;
+
+export const LAUNCH_SUMMARY_COPY = {
+  href: "/launch",
+  profileLink: "Launch interest",
+  title: "Launch interest",
+  subtitle: "People who asked to be invited.",
+  total: "On the list",
+  lookingFor: "Looking for",
+  profileFor: "Registering for",
+  cities: "Cities",
+  recent: "Recent signups",
+  bride: "Bride",
+  groom: "Groom",
+  empty: "No one has joined yet.",
+  emptyCities: "Cities will show up as people join.",
+  forbidden: "Only an admin can see this list.",
 } as const;
 
 export const FOOTER_NOTE =
@@ -111,9 +173,7 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
   {
     title: "Start",
     links: [
-      { href: "/login?intent=onboarding", label: "Create account" },
-      { href: "/login", label: "Log in" },
-      { href: "/discover", label: "Find matches" },
+      { href: "/#join", label: "Join the list" },
     ],
   },
   {

@@ -6,21 +6,20 @@ import {
   APPROACH_CONTENT,
   HERO_CONTENT,
   LANDING_NAV_ITEMS,
+  LAUNCH_INTEREST_COPY,
+  LAUNCH_JOIN_HREF,
   MEMBERSHIP_BANNER,
   STORIES_SECTION,
   SUCCESS_STORIES,
 } from "@/lib/constants";
-import { JourneyStartCard } from "@/components/journey-start-card";
+import { LaunchInterestForm } from "@/components/launch-interest-form";
 import { FloralSpray, Lotus, Marigold } from "@/components/ornaments";
-import { RedirectIfSignedIn } from "@/components/redirect-if-signed-in";
 import { SiteFooter } from "@/components/site-footer";
 import { ButtonLink, Wordmark } from "@/components/ui";
 
 export default function Home() {
   return (
     <div className="min-h-screen w-full bg-[#FDF8F3] text-foreground flex flex-col relative selection:bg-primary/20">
-      <RedirectIfSignedIn />
-
       {/* Header */}
       <header className="px-6 lg:px-16 py-4.5 bg-[#FFFBF6]/95 backdrop-blur-md border-b border-[#EAD6C6]/60 flex items-center justify-between sticky top-0 z-40">
         <Link href="/" aria-label="Jodiyaan">
@@ -39,22 +38,13 @@ export default function Home() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-3">
-          <ButtonLink
-            href="/login"
-            variant="outline"
-            className="rounded-lg px-4.5 py-2 text-sm border-primary text-primary hover:bg-primary/5 font-semibold"
-          >
-            Log In
-          </ButtonLink>
-          <ButtonLink
-            href="/login"
-            variant="primary"
-            className="rounded-lg px-5 py-2 text-sm bg-primary text-primary-foreground shadow-sm hover:opacity-95 font-semibold"
-          >
-            Sign Up
-          </ButtonLink>
-        </div>
+        <ButtonLink
+          href={LAUNCH_JOIN_HREF}
+          variant="primary"
+          className="rounded-lg px-5 py-2 text-sm bg-primary text-primary-foreground shadow-sm hover:opacity-95 font-semibold"
+        >
+          {LAUNCH_INTEREST_COPY.headerCta}
+        </ButtonLink>
       </header>
 
       {/* Main Content */}
@@ -98,13 +88,14 @@ export default function Home() {
               </p>
             </div>
 
-            {/* "Let's Begin Your Journey" Entry Flow Card */}
-            <JourneyStartCard />
+            <div id="join" className="scroll-mt-24">
+              <LaunchInterestForm />
+            </div>
           </div>
         </section>
 
         {/* "Our Approach" Section: Tradition, with a Modern Touch */}
-        <section className="px-6 lg:px-16 py-16 lg:py-24 bg-[#FFFBF6] border-t border-border/60 relative overflow-hidden">
+        <section id="approach" className="scroll-mt-24 px-6 lg:px-16 py-16 lg:py-24 bg-[#FFFBF6] border-t border-border/60 relative overflow-hidden">
           <div className="max-w-6xl mx-auto grid lg:grid-cols-12 gap-10 lg:gap-14 items-center">
             {/* Left Column: Sandstone Pavilion Inside Arched Jharokha Window Frame */}
             <div className="lg:col-span-5 flex justify-center">

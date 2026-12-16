@@ -6,6 +6,8 @@ import {
   OTHER_OPTION,
   PROFILE_FACT_LABELS,
   EMPTY_DISCOVER_FILTERS,
+  LAUNCH_EMAIL_MAX_LENGTH,
+  LAUNCH_SUMMARY_COPY,
   LINKEDIN_PROFILE_PATTERN,
   PERSONAL_EMAIL_DOMAINS,
   VERIFICATION_HINTS,
@@ -16,6 +18,7 @@ import type {
   ManagedBy,
   MaritalStatus,
   OwnProfile,
+  LaunchLookingFor,
   ProfileCard,
   ProfileFact,
   ReportReason,
@@ -106,6 +109,30 @@ export function isListedCity(city: string): boolean {
 export function selectChoice(options: readonly string[], value: string): string {
   if (!value || options.includes(value)) return value;
   return OTHER_OPTION;
+}
+
+const EMAIL_ADDRESS_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export function isEmailAddress(value: string): boolean {
+  const trimmed = value.trim();
+  return (
+    trimmed.length > 3 &&
+    trimmed.length <= LAUNCH_EMAIL_MAX_LENGTH &&
+    EMAIL_ADDRESS_PATTERN.test(trimmed)
+  );
+}
+
+export function launchLookingForLabel(value: LaunchLookingFor): string {
+  return value === "bride" ? LAUNCH_SUMMARY_COPY.bride : LAUNCH_SUMMARY_COPY.groom;
+}
+
+export function formatShortDate(iso: string): string {
+  return new Intl.DateTimeFormat("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "Asia/Kolkata",
+  }).format(new Date(iso));
 }
 
 export function formatHeight(cm: number | null): string | null {

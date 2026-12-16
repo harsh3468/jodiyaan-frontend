@@ -282,6 +282,68 @@ export interface JourneyStartPreferences {
   religion: string;
 }
 
+export type LaunchLookingFor = "bride" | "groom";
+
+export type LaunchSignupStatus = "joined" | "already_joined";
+
+export type LaunchSpeechLang = "en-IN" | "hi-IN";
+
+export interface LaunchInterestInput {
+  email: string;
+  city: string;
+  lookingFor: LaunchLookingFor;
+  profileFor: ManagedBy;
+  message?: string;
+}
+
+export interface LaunchInterestResult {
+  status: LaunchSignupStatus;
+}
+
+export interface LaunchSignup {
+  id: string;
+  email: string;
+  city: string;
+  lookingFor: LaunchLookingFor;
+  profileFor: ManagedBy;
+  message: string | null;
+  createdAt: string;
+}
+
+export interface SpeechRecognitionResultLike {
+  isFinal: boolean;
+  0: { transcript: string };
+}
+
+export interface SpeechRecognitionEventLike {
+  resultIndex: number;
+  results: ArrayLike<SpeechRecognitionResultLike>;
+}
+
+export interface SpeechRecognitionSession {
+  lang: string;
+  continuous: boolean;
+  interimResults: boolean;
+  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
+  onerror: ((event: { error: string }) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+}
+
+export interface LaunchCityCount {
+  city: string;
+  count: number;
+}
+
+export interface LaunchInterestSummary {
+  total: number;
+  lookingFor: Record<LaunchLookingFor, number>;
+  profileFor: Record<ManagedBy, number>;
+  cities: LaunchCityCount[];
+  recent: LaunchSignup[];
+}
+
 export interface ProfileForOption {
   value: ManagedBy;
   label: string;

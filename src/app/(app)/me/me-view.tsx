@@ -3,7 +3,12 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { api, ApiError } from "@/lib/api";
-import { HOROSCOPE_COPY, PHOTO_MAX_MB, VERIFICATION_COPY } from "@/lib/constants";
+import {
+  HOROSCOPE_COPY,
+  LAUNCH_SUMMARY_COPY,
+  PHOTO_MAX_MB,
+  VERIFICATION_COPY,
+} from "@/lib/constants";
 import { compact, formatHeight } from "@/lib/format";
 import { isHinduReligion } from "@/lib/horoscope";
 import type { OwnProfile } from "@/lib/types";
@@ -75,7 +80,17 @@ export function MeView() {
 
   return (
     <>
-      <PageHeader title="My Profile" subtitle={user?.email} />
+      <PageHeader
+        title="My Profile"
+        subtitle={user?.email}
+        action={
+          user?.role === "admin" ? (
+            <ButtonLink href={LAUNCH_SUMMARY_COPY.href} variant="outline">
+              {LAUNCH_SUMMARY_COPY.profileLink}
+            </ButtonLink>
+          ) : undefined
+        }
+      />
       {error && (
         <div className="mb-6">
           <Notice tone="error">{error}</Notice>
