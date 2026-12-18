@@ -10,6 +10,30 @@ import type {
 } from "./types";
 
 export const APP_NAME = "Jodiyaan";
+export const SITE_URL = "https://jodiyaan.in";
+export const SITE_SEO = {
+  title: "Jodiyaan — Indian matrimonial for meaningful introductions",
+  description:
+    "Jodiyaan is an Indian matrimonial for families and individuals who want a serious introduction. Join the early list and get an invite when your city opens.",
+  locale: "en_IN",
+  ogImagePath: "/images/hero-couple.jpg",
+  ogImageAlt: "Indian wedding couple smiling together in traditional attire",
+  ogImageWidth: 1264,
+  ogImageHeight: 848,
+  iconPath: "/app-icon.jpg",
+} as const;
+export const PRIVATE_PATHS = [
+  "/login",
+  "/onboarding",
+  "/discover",
+  "/interests",
+  "/matches",
+  "/me",
+  "/profiles",
+  "/verification",
+  "/launch",
+] as const;
+export const PRIVATE_ROBOTS = { index: false, follow: false } as const;
 export const TAGLINE = "Find your life partner";
 export const SUBTAGLINE =
   "A modern platform rooted in Indian values, culture and family — made for meaningful introductions.";

@@ -2,10 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AuthGuard } from "@/components/auth-guard";
 import { Wordmark } from "@/components/ui";
-import { ONBOARDING_COPY } from "@/lib/constants";
+import { ONBOARDING_COPY, PRIVATE_ROBOTS } from "@/lib/constants";
 import { OnboardingForm } from "./onboarding-form";
 
-export const metadata: Metadata = { title: "Create your profile · Jodiyaan" };
+export const metadata: Metadata = {
+  title: ONBOARDING_COPY.eyebrow,
+  robots: PRIVATE_ROBOTS,
+};
 
 export default function OnboardingPage() {
   return (

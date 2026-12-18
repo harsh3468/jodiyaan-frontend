@@ -55,7 +55,7 @@ export function AvatarChoiceGroup({
   columnsClassName = "grid-cols-2 sm:grid-cols-4",
   size = "md",
 }: AvatarChoiceGroupProps) {
-  const avatarClass = size === "lg" ? "size-20 sm:size-24" : "size-14";
+  const avatarClass = size === "lg" ? "size-16 sm:size-20" : "size-12";
 
   return (
     <fieldset>
@@ -66,7 +66,7 @@ export function AvatarChoiceGroup({
       <div
         role={multiple ? "group" : "radiogroup"}
         aria-label={label}
-        className={`mt-3 grid gap-3 ${columnsClassName}`}
+        className={`mt-2 grid gap-1.5 ${columnsClassName}`}
       >
         {options.map((option) => {
           const active = selected.includes(option.value);
@@ -78,7 +78,7 @@ export function AvatarChoiceGroup({
               aria-checked={active}
               title={option.detail}
               onClick={() => onSelect(option.value)}
-              className={`flex cursor-pointer flex-col items-center gap-2 rounded-2xl px-2 py-3 text-center transition-colors ${
+              className={`flex cursor-pointer flex-col items-center gap-1.5 rounded-2xl px-1 py-1.5 text-center transition-colors ${
                 active ? "bg-primary/10" : "hover:bg-secondary/50"
               }`}
             >
@@ -94,7 +94,7 @@ export function AvatarChoiceGroup({
                     src={option.imageSrc}
                     alt=""
                     fill
-                    sizes={size === "lg" ? "96px" : "56px"}
+                    sizes={size === "lg" ? "80px" : "48px"}
                     className={imageFocusClass(option.imageFocus)}
                   />
                 ) : option.icon ? (

@@ -3,12 +3,16 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowLeft, Loader2, ShieldCheck } from "lucide-react";
+import { PRIVATE_ROBOTS } from "@/lib/constants";
 import { FloralSpray, Marigold } from "@/components/ornaments";
 import { RedirectIfSignedIn } from "@/components/redirect-if-signed-in";
 import { Wordmark } from "@/components/ui";
 import { LoginForm } from "./login-form";
 
-export const metadata: Metadata = { title: "Sign in & Create Account" };
+export const metadata: Metadata = {
+  title: "Sign in & Create Account",
+  robots: PRIVATE_ROBOTS,
+};
 
 export default function LoginPage() {
   return (

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -19,6 +20,10 @@ import { PageActivity } from "@/components/page-activity";
 import { FloralSpray, Marigold } from "@/components/ornaments";
 import { SiteFooter } from "@/components/site-footer";
 import { ButtonLink, Wordmark } from "@/components/ui";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 export default function Home() {
   return (
@@ -58,48 +63,43 @@ export default function Home() {
         {/* Full-Bleed Panoramic Hero Section */}
         <section
           data-track-section={PAGE_SECTIONS.hero}
-          className="relative w-full bg-[#FDF8F3] overflow-hidden pt-10 pb-16 lg:pt-16 lg:pb-24"
+          className="relative w-full overflow-hidden bg-[#FDF8F3] pt-8 pb-16 lg:pt-12 lg:pb-20"
         >
           <FloralSpray className="pointer-events-none absolute left-0 top-6 hidden size-44 text-primary/20 motion-float lg:block" />
-          <Marigold className="pointer-events-none absolute bottom-10 left-[42%] hidden size-24 text-tertiary/50 motion-sway lg:block" />
-          {/* Background Couple Photo with smooth gradient feathering on right side */}
-          <div className="absolute inset-y-0 right-0 w-full lg:w-[48%] pointer-events-none select-none overflow-hidden hero-image-fade">
-            <Image
-              src="/images/hero-couple.jpg"
-              alt="Indian wedding couple smiling together in traditional attire"
-              fill
-              priority
-              sizes="(max-width: 1024px) 100vw, 48vw"
-              className="object-cover object-[center_20%] lg:object-[55%_18%]"
-            />
-            {/* Soft gradient wash on left edge of the image to ensure seamless blend with #FDF8F3 */}
-            <div className="hidden lg:block absolute inset-y-0 left-0 w-44 bg-gradient-to-r from-[#FDF8F3] via-[#FDF8F3]/70 to-transparent pointer-events-none z-10" />
-            {/* Soft bottom fade */}
-            <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#FDF8F3] via-[#FDF8F3]/70 to-transparent pointer-events-none z-10" />
-            {/* Subtle mobile overlay for text contrast */}
-            <div className="lg:hidden absolute inset-0 bg-[#FDF8F3]/80 pointer-events-none z-10" />
-          </div>
-
-          <div className="max-w-6xl mx-auto px-6 lg:px-12 relative z-10">
-            {/* Left Headline Area */}
-            <div className="max-w-xl motion-rise pt-4 pb-8 lg:pb-12">
+          <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-8 px-6 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,0.9fr)] lg:px-12">
+            <div className="max-w-xl motion-rise">
               <p className="text-xs font-bold uppercase tracking-[0.25em] text-tertiary">
                 {HERO_CONTENT.badge}
               </p>
 
-              <h1 className="mt-3 text-5xl sm:text-6xl lg:text-7xl font-heading font-bold text-foreground leading-[1.08] tracking-tight">
+              <h1 className="mt-3 text-5xl font-heading font-bold leading-[1.08] tracking-tight text-foreground sm:text-6xl lg:text-7xl">
                 Find Your <br />
                 <span className="text-primary">Life Partner</span>
               </h1>
 
-              <p className="mt-4 text-base sm:text-lg text-muted-foreground leading-relaxed max-w-md">
+              <p className="mt-4 max-w-md text-base leading-relaxed text-muted-foreground sm:text-lg">
                 {HERO_CONTENT.subtitle}
               </p>
             </div>
 
-            <div id="join" data-track-section={PAGE_SECTIONS.join} className="scroll-mt-24">
-              <LaunchInterestForm />
+            <div className="relative h-64 overflow-hidden rounded-3xl shadow-sm sm:h-80 lg:h-[26rem]">
+              <Image
+                src="/images/hero-couple.jpg"
+                alt="Indian wedding couple smiling together in traditional attire"
+                fill
+                priority
+                sizes="(max-width: 1024px) 100vw, 42vw"
+                className="object-cover object-[center_18%]"
+              />
             </div>
+          </div>
+
+          <div
+            id="join"
+            data-track-section={PAGE_SECTIONS.join}
+            className="relative z-10 mx-auto mt-10 max-w-6xl scroll-mt-24 px-6 lg:px-12"
+          >
+            <LaunchInterestForm />
           </div>
         </section>
 

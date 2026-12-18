@@ -282,10 +282,15 @@ export function LaunchInterestForm() {
 
   const joined = status === "joined" || status === "already_joined";
 
+  useEffect(() => {
+    if (!joined) return;
+    document.getElementById("join")?.scrollIntoView({ block: "start" });
+  }, [joined]);
+
   return (
     <div
       ref={cardRef}
-      className="max-w-2xl rounded-2xl border border-border/80 bg-card p-6 shadow-xl backdrop-blur-sm sm:p-8"
+      className="rounded-2xl border border-border/80 bg-card p-5 shadow-xl backdrop-blur-sm sm:p-6"
     >
       {joined ? (
         <div className="py-4 text-center">
@@ -305,11 +310,11 @@ export function LaunchInterestForm() {
         </div>
       ) : (
         <>
-          <div className="mb-6">
+          <div className="mb-4">
             <p className="text-xs font-bold uppercase tracking-[0.25em] text-tertiary">
               {LAUNCH_INTEREST_COPY.eyebrow}
             </p>
-            <h2 className="mt-1.5 font-heading text-2xl font-bold text-foreground sm:text-3xl">
+            <h2 className="mt-1 font-heading text-2xl font-bold text-foreground">
               {LAUNCH_INTEREST_COPY.title}
             </h2>
             <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
@@ -317,7 +322,12 @@ export function LaunchInterestForm() {
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-6" noValidate>
+          <form
+            onSubmit={handleSubmit}
+            className="grid gap-4 sm:grid-cols-2 sm:gap-x-6"
+            noValidate
+          >
+            <div className="space-y-4">
             <AvatarChoiceGroup
               label={LAUNCH_INTEREST_COPY.lookingFor}
               options={LAUNCH_LOOKING_FOR_OPTIONS}
@@ -327,7 +337,6 @@ export function LaunchInterestForm() {
                 trackChoice(FORM_FIELDS.lookingFor, value);
               }}
               columnsClassName="grid-cols-2"
-              size="lg"
             />
 
             <AvatarChoiceGroup
@@ -338,7 +347,7 @@ export function LaunchInterestForm() {
                 setProfileFor(value as ManagedBy);
                 trackChoice(FORM_FIELDS.profileFor, value);
               }}
-              columnsClassName="grid-cols-2 sm:grid-cols-4"
+              columnsClassName="grid-cols-4"
             />
 
             <AvatarChoiceGroup
@@ -352,9 +361,9 @@ export function LaunchInterestForm() {
                   value === OTHER_OPTION ? OTHER_OPTION : value,
                 );
               }}
-              columnsClassName="grid-cols-3 sm:grid-cols-4"
+              columnsClassName="grid-cols-4"
             />
-            <p className="-mt-3 text-xs text-muted-foreground">
+            <p className="-mt-2 text-xs text-muted-foreground">
               {LAUNCH_INTEREST_COPY.cityPhotos}
             </p>
 
@@ -377,7 +386,9 @@ export function LaunchInterestForm() {
                 />
               </div>
             )}
+            </div>
 
+            <div className="space-y-4">
             <AvatarChoiceGroup
               label={LAUNCH_INTEREST_COPY.issues}
               hint={LAUNCH_INTEREST_COPY.issuesHint}
@@ -392,10 +403,10 @@ export function LaunchInterestForm() {
                 progressRef.current.notedIssue = next.length > 0;
                 trackChoice(FORM_FIELDS.issue, value, next.includes(issue));
               }}
-              columnsClassName="grid-cols-2 sm:grid-cols-3"
+              columnsClassName="grid-cols-3"
             />
 
-            <div className="grid gap-3 sm:grid-cols-[1fr_auto_1fr] sm:items-end">
+            <div className="grid gap-3 lg:grid-cols-[1fr_auto_1fr] lg:items-end">
               <div>
                 <label
                   htmlFor="launchMobile"
@@ -422,7 +433,7 @@ export function LaunchInterestForm() {
                   className="h-11 rounded-xl border-border bg-card px-4"
                 />
               </div>
-              <p className="text-center text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground sm:pb-3">
+              <p className="text-center text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground lg:pb-3">
                 {LAUNCH_INTEREST_COPY.contactOr}
               </p>
               <div>
@@ -484,7 +495,7 @@ export function LaunchInterestForm() {
               </div>
               <Textarea
                 id="launchMessage"
-                rows={3}
+                rows={2}
                 maxLength={LAUNCH_MESSAGE_MAX_LENGTH}
                 placeholder={LAUNCH_INTEREST_COPY.messagePlaceholder}
                 value={message}
@@ -537,9 +548,10 @@ export function LaunchInterestForm() {
               {!busy && <ArrowRight className="size-4" />}
             </Button>
 
-            <div className="flex items-center justify-center gap-2 border-t border-border/50 pt-3.5 text-xs text-muted-foreground">
+            <div className="flex items-center justify-center gap-2 border-t border-border/50 pt-3 text-xs text-muted-foreground">
               <Lock className="size-3.5 shrink-0 text-tertiary" />
               <span className="text-center">{LAUNCH_INTEREST_COPY.privacy}</span>
+            </div>
             </div>
           </form>
         </>

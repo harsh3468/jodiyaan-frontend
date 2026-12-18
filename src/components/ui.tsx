@@ -110,7 +110,7 @@ export function Button({
       {...props}
       disabled={disabled || busy}
       className={cx(
-        "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-50",
+        "inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-50",
         BUTTON_VARIANTS[variant],
         className,
       )}
@@ -130,7 +130,7 @@ export function ButtonLink({
     <Link
       {...props}
       className={cx(
-        "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition-all",
+        "inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition-all",
         BUTTON_VARIANTS[variant],
         className,
       )}
