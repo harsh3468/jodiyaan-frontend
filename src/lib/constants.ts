@@ -1,10 +1,11 @@
 import type {
+  AvatarChoiceOption,
   DiscoverFilters,
   FooterColumn,
   IndianCity,
   OnboardingStep,
+  PortalIssue,
   ProfileForOption,
-  StoryCard,
   VerificationKind,
 } from "./types";
 
@@ -53,8 +54,8 @@ export const APPROACH_CONTENT = {
 } as const;
 
 export const LANDING_NAV_ITEMS = [
+  { href: "/#issues", label: "The problem" },
   { href: "/#approach", label: "Our Approach" },
-  { href: "/#stories", label: "Success Stories" },
   { href: "/#join", label: "Join" },
   { href: "/#about", label: "About" },
 ] as const;
@@ -65,34 +66,6 @@ export const ABOUT_CONTENT = {
   description:
     "Jodiyaan is a matrimonial for people who want a serious conversation, not a swipe. You create an account with an email code, share what matters, and chat only after both sides accept an interest.",
 } as const;
-
-export const STORIES_SECTION = {
-  badge: "Success stories",
-  title: "Conversations that became introductions",
-  subtitle:
-    "Sample stories that show the pace we want: a match, a careful chat, then the families.",
-} as const;
-
-export const SUCCESS_STORIES: StoryCard[] = [
-  {
-    names: "Meera & Kabir",
-    place: "Pune",
-    quote:
-      "We wrote for two weeks before our families met. The slow start made the first visit feel easy.",
-  },
-  {
-    names: "Ananya & Rohan",
-    place: "Bengaluru",
-    quote:
-      "Same city, same values, and a conversation that began with work and ended with Sunday lunch plans.",
-  },
-  {
-    names: "Sana & Imran",
-    place: "Hyderabad",
-    quote:
-      "Our parents sent the interest. We took the chat from there, and both families stayed in the loop.",
-  },
-];
 
 export const MEMBERSHIP_BANNER = {
   badge: "Early list",
@@ -114,6 +87,161 @@ export const LAUNCH_SPEECH_LANGS = [
   { value: "hi-IN", label: "हिंदी" },
 ] as const;
 
+export const LAUNCH_LOOKING_FOR_OPTIONS: AvatarChoiceOption[] = [
+  {
+    value: "bride",
+    label: "Bride",
+    imageSrc: "/images/profiles/ishita.jpg",
+    imageFocus: "portrait",
+  },
+  {
+    value: "groom",
+    label: "Groom",
+    imageSrc: "/images/profiles/aarav.jpg",
+    imageFocus: "portrait",
+  },
+];
+
+export const LAUNCH_PROFILE_AVATARS: AvatarChoiceOption[] = [
+  { value: "self", label: "Myself", icon: "user" },
+  { value: "parent", label: "Son / Daughter", icon: "users" },
+  { value: "sibling", label: "Brother / Sister", icon: "heart" },
+  { value: "relative", label: "A relative", icon: "user-plus" },
+];
+
+export const LAUNCH_CITY_OPTIONS: AvatarChoiceOption[] = [
+  {
+    value: "Bengaluru",
+    label: "Bengaluru",
+    imageSrc: "/images/cities/bengaluru.jpg",
+    imageFocus: "upper",
+    detail: "Vidhana Soudha",
+  },
+  {
+    value: "Mumbai",
+    label: "Mumbai",
+    imageSrc: "/images/cities/mumbai.jpg",
+    detail: "Gateway of India",
+  },
+  {
+    value: "Delhi NCR",
+    label: "Delhi NCR",
+    imageSrc: "/images/cities/delhi.jpg",
+    imageFocus: "upper",
+    detail: "India Gate",
+  },
+  {
+    value: "Pune",
+    label: "Pune",
+    imageSrc: "/images/cities/pune.jpg",
+    detail: "Shaniwar Wada",
+  },
+  {
+    value: "Hyderabad",
+    label: "Hyderabad",
+    imageSrc: "/images/cities/hyderabad.jpg",
+    detail: "Charminar",
+  },
+  {
+    value: "Chennai",
+    label: "Chennai",
+    imageSrc: "/images/cities/chennai.jpg",
+    imageFocus: "upper",
+    detail: "Kapaleeshwarar Temple",
+  },
+  {
+    value: "Kolkata",
+    label: "Kolkata",
+    imageSrc: "/images/cities/kolkata.jpg",
+    imageFocus: "upper",
+    detail: "Victoria Memorial",
+  },
+  {
+    value: "Ahmedabad",
+    label: "Ahmedabad",
+    imageSrc: "/images/cities/ahmedabad.jpg",
+    detail: "Sidi Saiyyed window",
+  },
+  {
+    value: "Jaipur",
+    label: "Jaipur",
+    imageSrc: "/images/cities/jaipur.jpg",
+    detail: "Hawa Mahal",
+  },
+  {
+    value: "Chandigarh",
+    label: "Chandigarh",
+    imageSrc: "/images/cities/chandigarh.jpg",
+    imageFocus: "top",
+    detail: "Open Hand",
+  },
+  { value: "Other", label: "Other city", icon: "plus" },
+];
+
+export const PORTAL_ISSUES_SECTION = {
+  badge: "What people run into",
+  title: "The same problems, on the portals people already use",
+  description:
+    "News reports and public reviews from 2024 and 2025 describe the same experience on the large Indian matrimonial sites. A plan is paid. The profile is not the person. Then the chat asks for money, or it never becomes a conversation.",
+  source:
+    "Drawn from news reports and public reviews of large Indian matrimonial sites in 2024 and 2025. The sites are not named here.",
+  cta: "Tell us which ones you have faced",
+  ctaHref: "/#join",
+} as const;
+
+export const PORTAL_ISSUES: PortalIssue[] = [
+  {
+    value: "fake_profiles",
+    label: "Profiles that are not the person",
+    shortLabel: "Not the real person",
+    icon: "shield-alert",
+    body: "Paid plans that promise verified profiles have still turned out to be someone else. In 2024 a married woman’s photo was used on a profile she had not created. In 2025 police described a repeat fraudster who used a paid groom profile.",
+  },
+  {
+    value: "money_after_trust",
+    label: "A money ask after trust",
+    shortLabel: "Asked for money",
+    icon: "banknote",
+    body: "Once a chat feels serious, people report being asked for a ticket, a loan, or silence under threat. Hyderabad police described a 2025 case in which a doctor lost nearly ₹11 lakh to a groom who was not who the profile claimed.",
+  },
+  {
+    value: "photos_and_numbers",
+    label: "Photos and numbers get copied",
+    shortLabel: "Photos and numbers",
+    icon: "eye-off",
+    body: "People say a photo, phone number, or biodata shared for one match is saved, forwarded, or used to reach them from somewhere else. A phone check has not stopped that.",
+  },
+  {
+    value: "pay_before_you_talk",
+    label: "Pay before a real conversation",
+    shortLabel: "Pay to talk",
+    icon: "phone",
+    body: "Contact often sits behind a fee. Public reviews describe sales calls that keep pushing a costlier plan, and paid memberships that still lead to profiles which do not reply.",
+  },
+  {
+    value: "poor_matches",
+    label: "Lists that ignore what you asked",
+    shortLabel: "Poor matches",
+    icon: "list-x",
+    body: "Reviewers describe matches that skip the city, community, or other filters they set, and profiles that look active but never respond.",
+  },
+  {
+    value: "unsafe_messages",
+    label: "Messages that are not about marriage",
+    shortLabel: "Unsafe messages",
+    icon: "message-warning",
+    body: "People looking for marriage report spam, pressure to meet, and rude replies after they say no. The big sites still get used like a dating app.",
+  },
+];
+
+export const PORTAL_ISSUE_AVATARS: AvatarChoiceOption[] = PORTAL_ISSUES.map(
+  (issue) => ({
+    value: issue.value,
+    label: issue.shortLabel,
+    icon: issue.icon,
+  }),
+);
+
 export const LAUNCH_INTEREST_COPY = {
   headerCta: "Join",
   eyebrow: "Opening soon",
@@ -123,10 +251,13 @@ export const LAUNCH_INTEREST_COPY = {
   bride: "Bride",
   groom: "Groom",
   profileFor: "This profile is for",
-  city: "City",
+  city: "City you live in",
   cityPlaceholder: "Select your city",
   cityOther: "Your city",
   cityOtherPlaceholder: "City you live in",
+  cityPhotos: "Landmark photos from Wikimedia Commons.",
+  issues: "Which of these have you faced?",
+  issuesHint: "Optional. Pick every one that matches what you have seen on other portals.",
   email: "Email",
   emailPlaceholder: "you@email.com",
   messageLabel: "In your words",
@@ -158,6 +289,8 @@ export const LAUNCH_SUMMARY_COPY = {
   lookingFor: "Looking for",
   profileFor: "Registering for",
   cities: "Cities",
+  issues: "What they ran into",
+  emptyIssues: "Issues will show up as people tell us.",
   recent: "Recent signups",
   bride: "Bride",
   groom: "Groom",
@@ -179,7 +312,7 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
   {
     title: "Learn",
     links: [
-      { href: "/#stories", label: "Success stories" },
+      { href: "/#issues", label: "The problem" },
       { href: "/#membership", label: "Membership" },
       { href: "/#about", label: "About" },
     ],

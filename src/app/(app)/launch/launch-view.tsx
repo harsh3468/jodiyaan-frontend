@@ -4,6 +4,7 @@ import { api } from "@/lib/api";
 import { LAUNCH_SUMMARY_COPY, PROFILE_FOR_OPTIONS } from "@/lib/constants";
 import {
   formatShortDate,
+  launchIssueLabel,
   launchLookingForLabel,
   MANAGED_BY_LABELS,
 } from "@/lib/format";
@@ -113,6 +114,31 @@ export function LaunchView() {
 
       <section className="mt-8">
         <h2 className="font-heading text-xl font-bold text-foreground">
+          {LAUNCH_SUMMARY_COPY.issues}
+        </h2>
+        {(data.issues ?? []).length === 0 ? (
+          <p className="mt-3 text-sm text-muted-foreground">
+            {LAUNCH_SUMMARY_COPY.emptyIssues}
+          </p>
+        ) : (
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {(data.issues ?? []).map((item) => (
+              <li
+                key={item.issue}
+                className="flex items-center justify-between rounded-xl border border-border bg-card px-4 py-3 text-sm"
+              >
+                <span className="font-medium text-foreground">
+                  {launchIssueLabel(item.issue)}
+                </span>
+                <span className="font-semibold text-primary">{item.count}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="mt-8">
+        <h2 className="font-heading text-xl font-bold text-foreground">
           {LAUNCH_SUMMARY_COPY.recent}
         </h2>
         {data.recent.length === 0 ? (
@@ -133,6 +159,11 @@ export function LaunchView() {
                   {signup.message && (
                     <p className="mt-1 text-sm leading-relaxed text-foreground/80">
                       “{signup.message}”
+                    </p>
+                  )}
+                  {(signup.issues ?? []).length > 0 && (
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {(signup.issues ?? []).map(launchIssueLabel).join(" · ")}
                     </p>
                   )}
                 </div>

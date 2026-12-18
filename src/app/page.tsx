@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { PAGE_CLICKS, PAGE_SECTIONS } from "@/lib/analytics";
 import {
   ABOUT_CONTENT,
   APPROACH_CONTENT,
@@ -9,17 +10,20 @@ import {
   LAUNCH_INTEREST_COPY,
   LAUNCH_JOIN_HREF,
   MEMBERSHIP_BANNER,
-  STORIES_SECTION,
-  SUCCESS_STORIES,
+  PORTAL_ISSUES,
+  PORTAL_ISSUES_SECTION,
 } from "@/lib/constants";
+import { AvatarGlyph } from "@/components/avatar-choice";
 import { LaunchInterestForm } from "@/components/launch-interest-form";
-import { FloralSpray, Lotus, Marigold } from "@/components/ornaments";
+import { PageActivity } from "@/components/page-activity";
+import { FloralSpray, Marigold } from "@/components/ornaments";
 import { SiteFooter } from "@/components/site-footer";
 import { ButtonLink, Wordmark } from "@/components/ui";
 
 export default function Home() {
   return (
     <div className="min-h-screen w-full bg-[#FDF8F3] text-foreground flex flex-col relative selection:bg-primary/20">
+      <PageActivity />
       {/* Header */}
       <header className="px-6 lg:px-16 py-4.5 bg-[#FFFBF6]/95 backdrop-blur-md border-b border-[#EAD6C6]/60 flex items-center justify-between sticky top-0 z-40">
         <Link href="/" aria-label="Jodiyaan">
@@ -31,6 +35,7 @@ export default function Home() {
             <Link
               key={item.label}
               href={item.href}
+              data-track-click={item.href}
               className="text-foreground/80 hover:text-primary transition-colors"
             >
               {item.label}
@@ -40,6 +45,7 @@ export default function Home() {
 
         <ButtonLink
           href={LAUNCH_JOIN_HREF}
+          data-track-click={PAGE_CLICKS.headerJoin}
           variant="primary"
           className="rounded-lg px-5 py-2 text-sm bg-primary text-primary-foreground shadow-sm hover:opacity-95 font-semibold"
         >
@@ -50,7 +56,10 @@ export default function Home() {
       {/* Main Content */}
       <main className="flex-1">
         {/* Full-Bleed Panoramic Hero Section */}
-        <section className="relative w-full bg-[#FDF8F3] overflow-hidden pt-10 pb-16 lg:pt-16 lg:pb-24">
+        <section
+          data-track-section={PAGE_SECTIONS.hero}
+          className="relative w-full bg-[#FDF8F3] overflow-hidden pt-10 pb-16 lg:pt-16 lg:pb-24"
+        >
           <FloralSpray className="pointer-events-none absolute left-0 top-6 hidden size-44 text-primary/20 motion-float lg:block" />
           <Marigold className="pointer-events-none absolute bottom-10 left-[42%] hidden size-24 text-tertiary/50 motion-sway lg:block" />
           {/* Background Couple Photo with smooth gradient feathering on right side */}
@@ -88,14 +97,67 @@ export default function Home() {
               </p>
             </div>
 
-            <div id="join" className="scroll-mt-24">
+            <div id="join" data-track-section={PAGE_SECTIONS.join} className="scroll-mt-24">
               <LaunchInterestForm />
             </div>
           </div>
         </section>
 
+        <section
+          id="issues"
+          data-track-section={PAGE_SECTIONS.issues}
+          className="scroll-mt-24 border-t border-border/60 bg-[#FFFBF6] px-6 py-16 lg:px-16 lg:py-24"
+        >
+          <div className="mx-auto max-w-6xl">
+            <p className="text-xs font-bold uppercase tracking-[0.25em] text-tertiary">
+              {PORTAL_ISSUES_SECTION.badge}
+            </p>
+            <h2 className="mt-3 max-w-3xl font-heading text-3xl font-bold text-primary sm:text-4xl lg:text-5xl">
+              {PORTAL_ISSUES_SECTION.title}
+            </h2>
+            <p className="mt-4 max-w-3xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+              {PORTAL_ISSUES_SECTION.description}
+            </p>
+            <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {PORTAL_ISSUES.map((issue) => (
+                <article
+                  key={issue.value}
+                  className="rounded-2xl border border-border bg-card p-5 shadow-sm"
+                >
+                  <span className="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+                    <AvatarGlyph name={issue.icon} />
+                  </span>
+                  <h3 className="mt-4 font-heading text-lg font-bold text-foreground">
+                    {issue.label}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                    {issue.body}
+                  </p>
+                </article>
+              ))}
+            </div>
+            <p className="mt-6 max-w-3xl text-xs leading-relaxed text-muted-foreground">
+              {PORTAL_ISSUES_SECTION.source}
+            </p>
+            <div className="mt-6">
+              <ButtonLink
+                href={PORTAL_ISSUES_SECTION.ctaHref}
+                data-track-click={PAGE_CLICKS.issuesJoin}
+                variant="primary"
+                className="rounded-full px-7"
+              >
+                {PORTAL_ISSUES_SECTION.cta}
+              </ButtonLink>
+            </div>
+          </div>
+        </section>
+
         {/* "Our Approach" Section: Tradition, with a Modern Touch */}
-        <section id="approach" className="scroll-mt-24 px-6 lg:px-16 py-16 lg:py-24 bg-[#FFFBF6] border-t border-border/60 relative overflow-hidden">
+        <section
+          id="approach"
+          data-track-section={PAGE_SECTIONS.approach}
+          className="scroll-mt-24 px-6 lg:px-16 py-16 lg:py-24 bg-[#FFFBF6] border-t border-border/60 relative overflow-hidden"
+        >
           <div className="max-w-6xl mx-auto grid lg:grid-cols-12 gap-10 lg:gap-14 items-center">
             {/* Left Column: Sandstone Pavilion Inside Arched Jharokha Window Frame */}
             <div className="lg:col-span-5 flex justify-center">
@@ -130,6 +192,7 @@ export default function Home() {
               <div className="pt-2">
                 <ButtonLink
                   href={APPROACH_CONTENT.ctaHref}
+                  data-track-click={PAGE_CLICKS.approachJoin}
                   variant="outline"
                   className="rounded-full px-7 py-3 border-border hover:border-primary text-foreground hover:text-primary font-semibold text-sm inline-flex items-center gap-2 transition-all bg-card shadow-xs"
                 >
@@ -141,38 +204,11 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="stories" className="scroll-mt-24 border-t border-border/60 bg-background px-6 py-16 lg:px-16 lg:py-24">
-          <div className="mx-auto max-w-6xl">
-            <p className="text-xs font-bold uppercase tracking-[0.25em] text-tertiary">
-              {STORIES_SECTION.badge}
-            </p>
-            <h2 className="mt-3 max-w-xl font-heading text-3xl font-bold text-foreground sm:text-4xl">
-              {STORIES_SECTION.title}
-            </h2>
-            <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
-              {STORIES_SECTION.subtitle}
-            </p>
-            <div className="mt-10 grid gap-5 md:grid-cols-3">
-              {SUCCESS_STORIES.map((story) => (
-                <article
-                  key={story.names}
-                  className="relative overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-sm motion-rise"
-                >
-                  <Lotus className="pointer-events-none absolute -right-3 -top-2 size-16 text-tertiary/30" />
-                  <p className="relative text-sm leading-relaxed text-foreground/80">
-                    “{story.quote}”
-                  </p>
-                  <p className="mt-5 font-heading text-sm font-bold text-primary">
-                    {story.names}
-                  </p>
-                  <p className="text-xs text-muted-foreground">{story.place}</p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section id="membership" className="relative scroll-mt-24 overflow-hidden bg-primary px-6 py-16 text-primary-foreground lg:px-16">
+        <section
+          id="membership"
+          data-track-section={PAGE_SECTIONS.membership}
+          className="relative scroll-mt-24 overflow-hidden bg-primary px-6 py-16 text-primary-foreground lg:px-16"
+        >
           <Marigold className="pointer-events-none absolute -right-6 -top-8 size-36 text-tertiary/40 motion-sway" />
           <FloralSpray className="pointer-events-none absolute -bottom-16 -left-8 size-48 text-primary-foreground/15 motion-float" />
           <div className="relative z-10 mx-auto flex max-w-6xl flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
@@ -199,6 +235,7 @@ export default function Home() {
             </div>
             <ButtonLink
               href={MEMBERSHIP_BANNER.href}
+              data-track-click={PAGE_CLICKS.membershipJoin}
               variant="tertiary"
               className="shrink-0 rounded-full px-7"
             >
@@ -207,7 +244,11 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="about" className="scroll-mt-24 border-t border-border/60 bg-[#FFFBF6] px-6 py-16 lg:px-16 lg:py-24">
+        <section
+          id="about"
+          data-track-section={PAGE_SECTIONS.about}
+          className="scroll-mt-24 border-t border-border/60 bg-[#FFFBF6] px-6 py-16 lg:px-16 lg:py-24"
+        >
           <div className="mx-auto max-w-3xl">
             <p className="text-xs font-bold uppercase tracking-[0.25em] text-tertiary">
               {ABOUT_CONTENT.badge}

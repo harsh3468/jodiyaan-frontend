@@ -2,33 +2,50 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Check, Lock, Mic, Square } from "lucide-react";
+import {
+  ANALYTICS_CITY_NONE,
+  ANALYTICS_EVENTS,
+  FORM_FIELDS,
+  JOIN_ERROR_REASONS,
+  SECTION_VIEW_OPTIONS,
+  SPEECH_FAIL_REASONS,
+  furthestFormStep,
+  trackEvent,
+} from "@/lib/analytics";
 import { api, ApiError } from "@/lib/api";
 import {
   LAUNCH_CITY_MAX_LENGTH,
+  LAUNCH_CITY_OPTIONS,
   LAUNCH_EMAIL_MAX_LENGTH,
   LAUNCH_INTEREST_COPY,
+  LAUNCH_LOOKING_FOR_OPTIONS,
   LAUNCH_MESSAGE_MAX_LENGTH,
+  LAUNCH_PROFILE_AVATARS,
   LAUNCH_SPEECH_LANGS,
   OTHER_OPTION,
-  PROFILE_FOR_OPTIONS,
-  TOP_INDIAN_CITIES,
+  PORTAL_ISSUE_AVATARS,
 } from "@/lib/constants";
-import { isEmailAddress } from "@/lib/format";
+import { isEmailAddress, launchIssueLabel, toggleChoice } from "@/lib/format";
 import { createSpeechRecognition, joinSpeech } from "@/lib/speech";
 import type {
+  LaunchFormProgress,
+  LaunchInterestInput,
   LaunchLookingFor,
+  LaunchPortalIssue,
   LaunchSignupStatus,
   LaunchSpeechLang,
   ManagedBy,
   SpeechRecognitionSession,
 } from "@/lib/types";
-import { Button, Input, Notice, Select, Textarea } from "@/components/ui";
+import { AvatarChoiceGroup } from "@/components/avatar-choice";
+import { Button, Input, Notice, Textarea } from "@/components/ui";
 
 export function LaunchInterestForm() {
   const [lookingFor, setLookingFor] = useState<LaunchLookingFor>("bride");
   const [profileFor, setProfileFor] = useState<ManagedBy>("self");
   const [cityChoice, setCityChoice] = useState("");
   const [otherCity, setOtherCity] = useState("");
+  const [issues, setIssues] = useState<LaunchPortalIssue[]>([]);
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [speechLang, setSpeechLang] = useState<LaunchSpeechLang>("en-IN");
@@ -38,10 +55,79 @@ export function LaunchInterestForm() {
   const [busy, setBusy] = useState(false);
   const recognitionRef = useRef<SpeechRecognitionSession | null>(null);
   const spokenBaseRef = useRef("");
+  const cardRef = useRef<HTMLDivElement | null>(null);
+  const progressRef = useRef<LaunchFormProgress>({
+    sawForm: false,
+    choseWho: false,
+    choseCity: false,
+    notedIssue: false,
+    startedEmail: false,
+    startedNote: false,
+    submitted: false,
+    joined: false,
+    abandoned: false,
+    lookingFor,
+    profileFor,
+    city: "",
+    issueCount: 0,
+    usedSpeech: false,
+  });
 
   useEffect(() => {
-    return () => recognitionRef.current?.stop();
+    const card = cardRef.current;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          progressRef.current.sawForm = true;
+        }
+      },
+      SECTION_VIEW_OPTIONS,
+    );
+    if (card) observer.observe(card);
+
+    function reportLeave() {
+      const progress = progressRef.current;
+      if (progress.joined || progress.abandoned) return;
+      progress.abandoned = true;
+      trackEvent(ANALYTICS_EVENTS.formAbandon, {
+        last_step: furthestFormStep(progress),
+        chose_who: progress.choseWho,
+        chose_city: progress.choseCity,
+        started_email: progress.startedEmail,
+        started_note: progress.startedNote,
+        issue_count: progress.issueCount,
+        looking_for: progress.lookingFor,
+        profile_for: progress.profileFor,
+        city: progress.city || ANALYTICS_CITY_NONE,
+        used_speech: progress.usedSpeech,
+      });
+    }
+    window.addEventListener("pagehide", reportLeave);
+    return () => {
+      observer.disconnect();
+      recognitionRef.current?.stop();
+      window.removeEventListener("pagehide", reportLeave);
+    };
   }, []);
+
+  function trackChoice(field: string, value: string, selected?: boolean) {
+    const progress = progressRef.current;
+    if (field === FORM_FIELDS.lookingFor) {
+      progress.choseWho = true;
+      progress.lookingFor = value as LaunchLookingFor;
+    } else if (field === FORM_FIELDS.profileFor) {
+      progress.choseWho = true;
+      progress.profileFor = value as ManagedBy;
+    } else if (field === FORM_FIELDS.city) {
+      progress.choseCity = true;
+      progress.city = value;
+    }
+    trackEvent(ANALYTICS_EVENTS.formChoice, {
+      field,
+      value,
+      ...(selected === undefined ? {} : { selected }),
+    });
+  }
 
   function stopSpeaking() {
     recognitionRef.current?.stop();
@@ -52,6 +138,9 @@ export function LaunchInterestForm() {
   function startSpeaking() {
     const recognition = createSpeechRecognition(speechLang);
     if (!recognition) {
+      trackEvent(ANALYTICS_EVENTS.speechFailed, {
+        reason: SPEECH_FAIL_REASONS.unsupported,
+      });
       setError(LAUNCH_INTEREST_COPY.speakUnsupported);
       return;
     }
@@ -67,11 +156,24 @@ export function LaunchInterestForm() {
       if (finalText) {
         spokenBaseRef.current = joinSpeech(spokenBaseRef.current, finalText);
       }
-      const next = joinSpeech(spokenBaseRef.current, interim);
-      setMessage(next.slice(0, LAUNCH_MESSAGE_MAX_LENGTH));
+      const next = joinSpeech(spokenBaseRef.current, interim).slice(
+        0,
+        LAUNCH_MESSAGE_MAX_LENGTH,
+      );
+      setMessage(next);
+      if (next.trim() && !progressRef.current.startedNote) {
+        progressRef.current.startedNote = true;
+        trackEvent(ANALYTICS_EVENTS.noteStarted);
+      }
     };
     recognition.onerror = (event) => {
       if (event.error === "aborted" || event.error === "no-speech") return;
+      trackEvent(ANALYTICS_EVENTS.speechFailed, {
+        reason:
+          event.error === "not-allowed"
+            ? SPEECH_FAIL_REASONS.denied
+            : SPEECH_FAIL_REASONS.error,
+      });
       setError(
         event.error === "not-allowed"
           ? LAUNCH_INTEREST_COPY.speakDenied
@@ -83,6 +185,8 @@ export function LaunchInterestForm() {
     recognitionRef.current = recognition;
     setError(null);
     setListening(true);
+    progressRef.current.usedSpeech = true;
+    trackEvent(ANALYTICS_EVENTS.speechStarted, { language: speechLang });
     recognition.start();
   }
 
@@ -90,28 +194,59 @@ export function LaunchInterestForm() {
     event.preventDefault();
     stopSpeaking();
     const city = (cityChoice === OTHER_OPTION ? otherCity : cityChoice).trim();
+    trackEvent(ANALYTICS_EVENTS.joinSubmit, {
+      looking_for: lookingFor,
+      profile_for: profileFor,
+      city: cityChoice === OTHER_OPTION ? OTHER_OPTION : city || ANALYTICS_CITY_NONE,
+      issue_count: issues.length,
+      has_note: message.trim().length > 0,
+      used_speech: progressRef.current.usedSpeech,
+    });
     if (!isEmailAddress(email)) {
+      trackEvent(ANALYTICS_EVENTS.joinError, {
+        reason: JOIN_ERROR_REASONS.invalidEmail,
+      });
       setError(LAUNCH_INTEREST_COPY.emailInvalid);
       return;
     }
     if (!city) {
+      trackEvent(ANALYTICS_EVENTS.joinError, {
+        reason: JOIN_ERROR_REASONS.missingCity,
+      });
       setError(LAUNCH_INTEREST_COPY.cityRequired);
       return;
     }
 
     const spoken = message.trim();
+    const input = {
+      email: email.trim(),
+      city,
+      lookingFor,
+      profileFor,
+      ...(spoken ? { message: spoken } : {}),
+      ...(issues.length ? { issues } : {}),
+    };
+    progressRef.current.submitted = true;
     setBusy(true);
     setError(null);
     try {
-      const result = await api.joinLaunch({
-        email: email.trim(),
-        city,
-        lookingFor,
-        profileFor,
-        ...(spoken ? { message: spoken } : {}),
+      const result = await joinWithIssueFallback(input);
+      progressRef.current.joined = true;
+      trackEvent(ANALYTICS_EVENTS.joinSuccess, {
+        status: result.status,
+        looking_for: lookingFor,
+        profile_for: profileFor,
+        city: cityChoice === OTHER_OPTION ? OTHER_OPTION : city,
+        issue_count: issues.length,
+        has_note: spoken.length > 0,
+        used_speech: progressRef.current.usedSpeech,
       });
       setStatus(result.status);
     } catch (err) {
+      trackEvent(ANALYTICS_EVENTS.joinError, {
+        reason: JOIN_ERROR_REASONS.request,
+        status_code: err instanceof ApiError ? err.status : 0,
+      });
       setError(
         err instanceof ApiError ? err.message : LAUNCH_INTEREST_COPY.genericError,
       );
@@ -123,7 +258,10 @@ export function LaunchInterestForm() {
   const joined = status === "joined" || status === "already_joined";
 
   return (
-    <div className="max-w-2xl rounded-2xl border border-border/80 bg-card p-6 shadow-xl backdrop-blur-sm sm:p-8">
+    <div
+      ref={cardRef}
+      className="max-w-2xl rounded-2xl border border-border/80 bg-card p-6 shadow-xl backdrop-blur-sm sm:p-8"
+    >
       {joined ? (
         <div className="py-4 text-center">
           <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
@@ -154,108 +292,46 @@ export function LaunchInterestForm() {
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-5" noValidate>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div>
-                <label className="mb-1.5 block text-xs font-bold text-foreground/80">
-                  {LAUNCH_INTEREST_COPY.lookingFor}
-                </label>
-                <div className="flex h-11 rounded-xl border border-border bg-secondary/60 p-1">
-                  <button
-                    type="button"
-                    onClick={() => setLookingFor("bride")}
-                    className={`flex flex-1 cursor-pointer items-center justify-center rounded-lg text-sm font-semibold transition-all ${
-                      lookingFor === "bride"
-                        ? "bg-primary text-primary-foreground shadow-xs"
-                        : "text-foreground hover:text-primary"
-                    }`}
-                  >
-                    {LAUNCH_INTEREST_COPY.bride}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setLookingFor("groom")}
-                    className={`flex flex-1 cursor-pointer items-center justify-center rounded-lg text-sm font-semibold transition-all ${
-                      lookingFor === "groom"
-                        ? "bg-primary text-primary-foreground shadow-xs"
-                        : "text-foreground hover:text-primary"
-                    }`}
-                  >
-                    {LAUNCH_INTEREST_COPY.groom}
-                  </button>
-                </div>
-              </div>
+          <form onSubmit={handleSubmit} className="space-y-6" noValidate>
+            <AvatarChoiceGroup
+              label={LAUNCH_INTEREST_COPY.lookingFor}
+              options={LAUNCH_LOOKING_FOR_OPTIONS}
+              selected={[lookingFor]}
+              onSelect={(value) => {
+                setLookingFor(value as LaunchLookingFor);
+                trackChoice(FORM_FIELDS.lookingFor, value);
+              }}
+              columnsClassName="grid-cols-2"
+              size="lg"
+            />
 
-              <div>
-                <label
-                  htmlFor="launchProfileFor"
-                  className="mb-1.5 block text-xs font-bold text-foreground/80"
-                >
-                  {LAUNCH_INTEREST_COPY.profileFor}
-                </label>
-                <Select
-                  id="launchProfileFor"
-                  value={profileFor}
-                  onChange={(event) =>
-                    setProfileFor(event.target.value as ManagedBy)
-                  }
-                  className="h-11"
-                >
-                  {PROFILE_FOR_OPTIONS.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </Select>
-              </div>
-            </div>
+            <AvatarChoiceGroup
+              label={LAUNCH_INTEREST_COPY.profileFor}
+              options={LAUNCH_PROFILE_AVATARS}
+              selected={[profileFor]}
+              onSelect={(value) => {
+                setProfileFor(value as ManagedBy);
+                trackChoice(FORM_FIELDS.profileFor, value);
+              }}
+              columnsClassName="grid-cols-2 sm:grid-cols-4"
+            />
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div>
-                <label
-                  htmlFor="launchCity"
-                  className="mb-1.5 block text-xs font-bold text-foreground/80"
-                >
-                  {LAUNCH_INTEREST_COPY.city}
-                </label>
-                <Select
-                  id="launchCity"
-                  value={cityChoice}
-                  onChange={(event) => setCityChoice(event.target.value)}
-                  className="h-11"
-                  required
-                >
-                  <option value="">{LAUNCH_INTEREST_COPY.cityPlaceholder}</option>
-                  {TOP_INDIAN_CITIES.map((city) => (
-                    <option key={city} value={city}>
-                      {city}
-                    </option>
-                  ))}
-                  <option value={OTHER_OPTION}>{OTHER_OPTION}</option>
-                </Select>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="launchEmail"
-                  className="mb-1.5 block text-xs font-bold text-foreground/80"
-                >
-                  {LAUNCH_INTEREST_COPY.email}
-                </label>
-                <Input
-                  id="launchEmail"
-                  type="email"
-                  autoComplete="email"
-                  inputMode="email"
-                  maxLength={LAUNCH_EMAIL_MAX_LENGTH}
-                  placeholder={LAUNCH_INTEREST_COPY.emailPlaceholder}
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  className="h-11 rounded-xl border-border bg-card px-4"
-                  required
-                />
-              </div>
-            </div>
+            <AvatarChoiceGroup
+              label={LAUNCH_INTEREST_COPY.city}
+              options={LAUNCH_CITY_OPTIONS}
+              selected={cityChoice ? [cityChoice] : []}
+              onSelect={(value) => {
+                setCityChoice(value);
+                trackChoice(
+                  FORM_FIELDS.city,
+                  value === OTHER_OPTION ? OTHER_OPTION : value,
+                );
+              }}
+              columnsClassName="grid-cols-3 sm:grid-cols-4"
+            />
+            <p className="-mt-3 text-xs text-muted-foreground">
+              {LAUNCH_INTEREST_COPY.cityPhotos}
+            </p>
 
             {cityChoice === OTHER_OPTION && (
               <div>
@@ -277,6 +353,51 @@ export function LaunchInterestForm() {
               </div>
             )}
 
+            <AvatarChoiceGroup
+              label={LAUNCH_INTEREST_COPY.issues}
+              hint={LAUNCH_INTEREST_COPY.issuesHint}
+              options={PORTAL_ISSUE_AVATARS}
+              selected={issues}
+              multiple
+              onSelect={(value) => {
+                const issue = value as LaunchPortalIssue;
+                const next = toggleChoice(issues, issue);
+                setIssues(next);
+                progressRef.current.issueCount = next.length;
+                progressRef.current.notedIssue = next.length > 0;
+                trackChoice(FORM_FIELDS.issue, value, next.includes(issue));
+              }}
+              columnsClassName="grid-cols-2 sm:grid-cols-3"
+            />
+
+            <div>
+              <label
+                htmlFor="launchEmail"
+                className="mb-1.5 block text-xs font-bold text-foreground/80"
+              >
+                {LAUNCH_INTEREST_COPY.email}
+              </label>
+              <Input
+                id="launchEmail"
+                type="email"
+                autoComplete="email"
+                inputMode="email"
+                maxLength={LAUNCH_EMAIL_MAX_LENGTH}
+                placeholder={LAUNCH_INTEREST_COPY.emailPlaceholder}
+                value={email}
+                onChange={(event) => {
+                  const next = event.target.value;
+                  setEmail(next);
+                  if (next.trim() && !progressRef.current.startedEmail) {
+                    progressRef.current.startedEmail = true;
+                    trackEvent(ANALYTICS_EVENTS.emailStarted);
+                  }
+                }}
+                className="h-11 rounded-xl border-border bg-card px-4"
+                required
+              />
+            </div>
+
             <div>
               <div className="mb-1.5 flex items-center justify-between gap-3">
                 <label
@@ -291,7 +412,10 @@ export function LaunchInterestForm() {
                       key={lang.value}
                       type="button"
                       disabled={listening}
-                      onClick={() => setSpeechLang(lang.value)}
+                      onClick={() => {
+                        setSpeechLang(lang.value);
+                        trackChoice(FORM_FIELDS.speechLanguage, lang.value);
+                      }}
                       className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-semibold disabled:cursor-not-allowed ${
                         speechLang === lang.value
                           ? "bg-card text-primary shadow-xs"
@@ -309,7 +433,14 @@ export function LaunchInterestForm() {
                 maxLength={LAUNCH_MESSAGE_MAX_LENGTH}
                 placeholder={LAUNCH_INTEREST_COPY.messagePlaceholder}
                 value={message}
-                onChange={(event) => setMessage(event.target.value)}
+                onChange={(event) => {
+                  const next = event.target.value;
+                  setMessage(next);
+                  if (next.trim() && !progressRef.current.startedNote) {
+                    progressRef.current.startedNote = true;
+                    trackEvent(ANALYTICS_EVENTS.noteStarted);
+                  }
+                }}
                 className="rounded-xl border-border bg-card px-4"
               />
               <div className="mt-2 flex flex-wrap items-center gap-3">
@@ -360,4 +491,24 @@ export function LaunchInterestForm() {
       )}
     </div>
   );
+}
+
+async function joinWithIssueFallback(input: LaunchInterestInput) {
+  try {
+    return await api.joinLaunch(input);
+  } catch (err) {
+    if (!(err instanceof ApiError) || err.status !== 400 || !input.issues?.length) {
+      throw err;
+    }
+    const noted = [input.message, input.issues.map(launchIssueLabel).join(", ")]
+      .filter(Boolean)
+      .join("\n");
+    return api.joinLaunch({
+      email: input.email,
+      city: input.city,
+      lookingFor: input.lookingFor,
+      profileFor: input.profileFor,
+      ...(noted ? { message: noted.slice(0, LAUNCH_MESSAGE_MAX_LENGTH) } : {}),
+    });
+  }
 }

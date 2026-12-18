@@ -8,6 +8,7 @@ import {
   EMPTY_DISCOVER_FILTERS,
   LAUNCH_EMAIL_MAX_LENGTH,
   LAUNCH_SUMMARY_COPY,
+  PORTAL_ISSUES,
   LINKEDIN_PROFILE_PATTERN,
   PERSONAL_EMAIL_DOMAINS,
   VERIFICATION_HINTS,
@@ -124,6 +125,16 @@ export function isEmailAddress(value: string): boolean {
 
 export function launchLookingForLabel(value: LaunchLookingFor): string {
   return value === "bride" ? LAUNCH_SUMMARY_COPY.bride : LAUNCH_SUMMARY_COPY.groom;
+}
+
+export function launchIssueLabel(value: string): string {
+  return PORTAL_ISSUES.find((issue) => issue.value === value)?.shortLabel ?? value;
+}
+
+export function toggleChoice<T extends string>(values: readonly T[], value: T): T[] {
+  return values.includes(value)
+    ? values.filter((item) => item !== value)
+    : [...values, value];
 }
 
 export function formatShortDate(iso: string): string {

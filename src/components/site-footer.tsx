@@ -1,10 +1,14 @@
 import Link from "next/link";
+import { PAGE_SECTIONS } from "@/lib/analytics";
 import { FOOTER_COLUMNS, FOOTER_NOTE } from "@/lib/constants";
 import { Wordmark } from "./ui";
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-border/60 bg-card px-6 py-12 lg:px-16">
+    <footer
+      data-track-section={PAGE_SECTIONS.footer}
+      className="border-t border-border/60 bg-card px-6 py-12 lg:px-16"
+    >
       <div className="mx-auto grid max-w-6xl gap-10 sm:grid-cols-2 lg:grid-cols-4">
         <div className="lg:col-span-2">
           <Wordmark size="sm" />
@@ -22,6 +26,7 @@ export function SiteFooter() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
+                    data-track-click={link.href}
                     className="text-sm text-foreground/80 hover:text-primary"
                   >
                     {link.label}

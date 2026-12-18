@@ -288,12 +288,88 @@ export type LaunchSignupStatus = "joined" | "already_joined";
 
 export type LaunchSpeechLang = "en-IN" | "hi-IN";
 
+export type LaunchPortalIssue =
+  | "fake_profiles"
+  | "money_after_trust"
+  | "photos_and_numbers"
+  | "pay_before_you_talk"
+  | "poor_matches"
+  | "unsafe_messages";
+
+export type AvatarChoiceIcon =
+  | "user"
+  | "users"
+  | "heart"
+  | "user-plus"
+  | "plus"
+  | "shield-alert"
+  | "banknote"
+  | "eye-off"
+  | "phone"
+  | "list-x"
+  | "message-warning";
+
+export type AvatarImageFocus = "portrait" | "top" | "upper" | "center";
+
+export interface AvatarChoiceOption {
+  value: string;
+  label: string;
+  imageSrc?: string;
+  imageFocus?: AvatarImageFocus;
+  initials?: string;
+  icon?: AvatarChoiceIcon;
+  detail?: string;
+}
+
+export interface AvatarChoiceGroupProps {
+  label: string;
+  hint?: string;
+  options: readonly AvatarChoiceOption[];
+  selected: readonly string[];
+  multiple?: boolean;
+  onSelect: (value: string) => void;
+  columnsClassName?: string;
+  size?: "md" | "lg";
+}
+
+export interface PortalIssue {
+  value: LaunchPortalIssue;
+  label: string;
+  shortLabel: string;
+  body: string;
+  icon: AvatarChoiceIcon;
+}
+
+export type AnalyticsParam = string | number | boolean;
+
+export interface AnalyticsParams {
+  [key: string]: AnalyticsParam | undefined;
+}
+
+export interface LaunchFormProgress {
+  sawForm: boolean;
+  choseWho: boolean;
+  choseCity: boolean;
+  notedIssue: boolean;
+  startedEmail: boolean;
+  startedNote: boolean;
+  submitted: boolean;
+  joined: boolean;
+  abandoned: boolean;
+  lookingFor: LaunchLookingFor;
+  profileFor: ManagedBy;
+  city: string;
+  issueCount: number;
+  usedSpeech: boolean;
+}
+
 export interface LaunchInterestInput {
   email: string;
   city: string;
   lookingFor: LaunchLookingFor;
   profileFor: ManagedBy;
   message?: string;
+  issues?: LaunchPortalIssue[];
 }
 
 export interface LaunchInterestResult {
@@ -307,6 +383,7 @@ export interface LaunchSignup {
   lookingFor: LaunchLookingFor;
   profileFor: ManagedBy;
   message: string | null;
+  issues?: LaunchPortalIssue[];
   createdAt: string;
 }
 
@@ -336,11 +413,17 @@ export interface LaunchCityCount {
   count: number;
 }
 
+export interface LaunchIssueCount {
+  issue: LaunchPortalIssue;
+  count: number;
+}
+
 export interface LaunchInterestSummary {
   total: number;
   lookingFor: Record<LaunchLookingFor, number>;
   profileFor: Record<ManagedBy, number>;
   cities: LaunchCityCount[];
+  issues?: LaunchIssueCount[];
   recent: LaunchSignup[];
 }
 
@@ -350,12 +433,6 @@ export interface ProfileForOption {
 }
 
 export type InterestTab = "received" | "sent";
-
-export interface StoryCard {
-  names: string;
-  place: string;
-  quote: string;
-}
 
 export interface FooterLink {
   href: string;
