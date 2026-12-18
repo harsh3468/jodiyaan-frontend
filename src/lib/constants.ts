@@ -71,15 +71,18 @@ export const MEMBERSHIP_BANNER = {
   badge: "Early list",
   title: "Tell us you are interested. We will invite you when introductions open.",
   description:
-    "An email and a few details are enough. We use them to see who is waiting, which cities, and whether families or individuals are looking.",
+    "A mobile number or email, and a few details, are enough. We use them to see who is waiting, which cities, and whether families or individuals are looking.",
   cta: "Join the list",
   href: "/#join",
-  points: ["No account yet", "Your city and who it is for", "One email when we open"],
+  points: ["No account yet", "Your city and who it is for", "One message when we open"],
 } as const;
 
 export const LAUNCH_JOIN_HREF = "/#join";
 export const LAUNCH_CITY_MAX_LENGTH = 60;
 export const LAUNCH_EMAIL_MAX_LENGTH = 254;
+export const LAUNCH_MOBILE_LENGTH = 10;
+export const LAUNCH_INDIA_COUNTRY_CODE = "91";
+export const LAUNCH_TRUNK_PREFIX = "0";
 export const LAUNCH_MESSAGE_MAX_LENGTH = 500;
 
 export const LAUNCH_SPEECH_LANGS = [
@@ -258,8 +261,8 @@ export const LAUNCH_INTEREST_COPY = {
   cityPhotos: "Landmark photos from Wikimedia Commons.",
   issues: "Which of these have you faced?",
   issuesHint: "Optional. Pick every one that matches what you have seen on other portals.",
-  email: "Email",
-  emailPlaceholder: "you@email.com",
+  contact: "Mobile or email",
+  contactPlaceholder: "10-digit mobile or you@email.com",
   messageLabel: "In your words",
   messagePlaceholder: "Tell us what you are looking for, or tap speak.",
   speak: "Speak your interest",
@@ -270,11 +273,12 @@ export const LAUNCH_INTEREST_COPY = {
   speakDenied: "Allow the microphone to speak your interest.",
   speakError: "We couldn’t hear that. Try again, or type it.",
   submit: "Join the list",
-  emailInvalid: "Enter a valid email address.",
+  contactInvalid: "Enter a mobile number or an email address.",
   cityRequired: "Choose the city you live in.",
   genericError: "Could not save your interest. Please try again.",
   joinedTitle: "You're on the list",
-  joinedBody: "We'll write to this email when introductions open in your city.",
+  joinedBody:
+    "We'll reach you on this mobile or email when introductions open in your city.",
   alreadyTitle: "You're already on the list",
   alreadyBody: "We'll use the details you shared earlier.",
   privacy: "We only use this to see who is interested and to invite you. No account, no spam.",

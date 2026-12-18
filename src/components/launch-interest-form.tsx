@@ -25,7 +25,12 @@ import {
   OTHER_OPTION,
   PORTAL_ISSUE_AVATARS,
 } from "@/lib/constants";
-import { isEmailAddress, launchIssueLabel, toggleChoice } from "@/lib/format";
+import {
+  isLaunchContact,
+  launchIssueLabel,
+  normalizeLaunchContact,
+  toggleChoice,
+} from "@/lib/format";
 import { createSpeechRecognition, joinSpeech } from "@/lib/speech";
 import type {
   LaunchFormProgress,
@@ -202,11 +207,11 @@ export function LaunchInterestForm() {
       has_note: message.trim().length > 0,
       used_speech: progressRef.current.usedSpeech,
     });
-    if (!isEmailAddress(email)) {
+    if (!isLaunchContact(email)) {
       trackEvent(ANALYTICS_EVENTS.joinError, {
         reason: JOIN_ERROR_REASONS.invalidEmail,
       });
-      setError(LAUNCH_INTEREST_COPY.emailInvalid);
+      setError(LAUNCH_INTEREST_COPY.contactInvalid);
       return;
     }
     if (!city) {
@@ -219,7 +224,7 @@ export function LaunchInterestForm() {
 
     const spoken = message.trim();
     const input = {
-      email: email.trim(),
+      email: normalizeLaunchContact(email),
       city,
       lookingFor,
       profileFor,
@@ -375,15 +380,15 @@ export function LaunchInterestForm() {
                 htmlFor="launchEmail"
                 className="mb-1.5 block text-xs font-bold text-foreground/80"
               >
-                {LAUNCH_INTEREST_COPY.email}
+                {LAUNCH_INTEREST_COPY.contact}
               </label>
               <Input
                 id="launchEmail"
-                type="email"
-                autoComplete="email"
-                inputMode="email"
+                type="text"
+                autoComplete="on"
+                inputMode="text"
                 maxLength={LAUNCH_EMAIL_MAX_LENGTH}
-                placeholder={LAUNCH_INTEREST_COPY.emailPlaceholder}
+                placeholder={LAUNCH_INTEREST_COPY.contactPlaceholder}
                 value={email}
                 onChange={(event) => {
                   const next = event.target.value;

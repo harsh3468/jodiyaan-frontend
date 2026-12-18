@@ -7,7 +7,10 @@ import {
   PROFILE_FACT_LABELS,
   EMPTY_DISCOVER_FILTERS,
   LAUNCH_EMAIL_MAX_LENGTH,
+  LAUNCH_INDIA_COUNTRY_CODE,
+  LAUNCH_MOBILE_LENGTH,
   LAUNCH_SUMMARY_COPY,
+  LAUNCH_TRUNK_PREFIX,
   PORTAL_ISSUES,
   LINKEDIN_PROFILE_PATTERN,
   PERSONAL_EMAIL_DOMAINS,
@@ -113,6 +116,7 @@ export function selectChoice(options: readonly string[], value: string): string 
 }
 
 const EMAIL_ADDRESS_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const INDIA_MOBILE_PATTERN = /^[6-9]\d{9}$/;
 
 export function isEmailAddress(value: string): boolean {
   const trimmed = value.trim();
@@ -121,6 +125,29 @@ export function isEmailAddress(value: string): boolean {
     trimmed.length <= LAUNCH_EMAIL_MAX_LENGTH &&
     EMAIL_ADDRESS_PATTERN.test(trimmed)
   );
+}
+
+/** Same rule as the API: an email, or an Indian mobile with optional 0 or +91. */
+export function normalizeLaunchContact(value: string): string {
+  const trimmed = value.trim();
+  if (trimmed.includes("@")) return trimmed.toLowerCase();
+  const digits = trimmed.replace(/\D/g, "");
+  const withCountry = LAUNCH_INDIA_COUNTRY_CODE.length + LAUNCH_MOBILE_LENGTH;
+  const withTrunk = LAUNCH_TRUNK_PREFIX.length + LAUNCH_MOBILE_LENGTH;
+  const local =
+    digits.length === withCountry && digits.startsWith(LAUNCH_INDIA_COUNTRY_CODE)
+      ? digits.slice(LAUNCH_INDIA_COUNTRY_CODE.length)
+      : digits.length === withTrunk && digits.startsWith(LAUNCH_TRUNK_PREFIX)
+        ? digits.slice(LAUNCH_TRUNK_PREFIX.length)
+        : digits;
+  return INDIA_MOBILE_PATTERN.test(local) ? local : trimmed;
+}
+
+export function isLaunchContact(value: string): boolean {
+  const contact = normalizeLaunchContact(value);
+  if (!contact || contact.length > LAUNCH_EMAIL_MAX_LENGTH) return false;
+  if (contact.includes("@")) return isEmailAddress(contact);
+  return INDIA_MOBILE_PATTERN.test(contact);
 }
 
 export function launchLookingForLabel(value: LaunchLookingFor): string {
