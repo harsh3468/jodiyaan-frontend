@@ -364,7 +364,8 @@ export interface LaunchFormProgress {
 }
 
 export interface LaunchInterestInput {
-  email: string;
+  email?: string;
+  mobile?: string;
   city: string;
   lookingFor: LaunchLookingFor;
   profileFor: ManagedBy;
@@ -378,7 +379,8 @@ export interface LaunchInterestResult {
 
 export interface LaunchSignup {
   id: string;
-  email: string;
+  email: string | null;
+  mobile?: string | null;
   city: string;
   lookingFor: LaunchLookingFor;
   profileFor: ManagedBy;

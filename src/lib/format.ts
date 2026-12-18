@@ -143,6 +143,10 @@ export function normalizeLaunchContact(value: string): string {
   return INDIA_MOBILE_PATTERN.test(local) ? local : trimmed;
 }
 
+export function isLaunchMobile(value: string): boolean {
+  return INDIA_MOBILE_PATTERN.test(normalizeLaunchContact(value));
+}
+
 export function isLaunchContact(value: string): boolean {
   const contact = normalizeLaunchContact(value);
   if (!contact || contact.length > LAUNCH_EMAIL_MAX_LENGTH) return false;

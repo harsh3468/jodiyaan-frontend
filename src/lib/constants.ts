@@ -80,6 +80,7 @@ export const MEMBERSHIP_BANNER = {
 export const LAUNCH_JOIN_HREF = "/#join";
 export const LAUNCH_CITY_MAX_LENGTH = 60;
 export const LAUNCH_EMAIL_MAX_LENGTH = 254;
+export const LAUNCH_MOBILE_INPUT_MAX_LENGTH = 16;
 export const LAUNCH_MOBILE_LENGTH = 10;
 export const LAUNCH_INDIA_COUNTRY_CODE = "91";
 export const LAUNCH_TRUNK_PREFIX = "0";
@@ -261,8 +262,11 @@ export const LAUNCH_INTEREST_COPY = {
   cityPhotos: "Landmark photos from Wikimedia Commons.",
   issues: "Which of these have you faced?",
   issuesHint: "Optional. Pick every one that matches what you have seen on other portals.",
-  contact: "Mobile or email",
-  contactPlaceholder: "10-digit mobile or you@email.com",
+  mobile: "Mobile",
+  mobilePlaceholder: "10-digit mobile",
+  contactOr: "or",
+  email: "Email",
+  emailPlaceholder: "you@email.com",
   messageLabel: "In your words",
   messagePlaceholder: "Tell us what you are looking for, or tap speak.",
   speak: "Speak your interest",
@@ -273,12 +277,14 @@ export const LAUNCH_INTEREST_COPY = {
   speakDenied: "Allow the microphone to speak your interest.",
   speakError: "We couldn’t hear that. Try again, or type it.",
   submit: "Join the list",
-  contactInvalid: "Enter a mobile number or an email address.",
+  contactMissing: "Enter a mobile number, an email, or both.",
+  mobileInvalid: "Enter a 10-digit mobile number.",
+  emailInvalid: "Enter a valid email address.",
   cityRequired: "Choose the city you live in.",
   genericError: "Could not save your interest. Please try again.",
   joinedTitle: "You're on the list",
   joinedBody:
-    "We'll reach you on this mobile or email when introductions open in your city.",
+    "We'll reach you on the mobile or email you shared when introductions open in your city.",
   alreadyTitle: "You're already on the list",
   alreadyBody: "We'll use the details you shared earlier.",
   privacy: "We only use this to see who is interested and to invite you. No account, no spam.",

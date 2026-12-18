@@ -151,7 +151,9 @@ export function LaunchView() {
                 className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div>
-                  <p className="text-sm font-semibold text-foreground">{signup.email}</p>
+                  <p className="text-sm font-semibold text-foreground">
+                    {[signup.mobile, signup.email].filter(Boolean).join(" · ")}
+                  </p>
                   <p className="text-xs text-muted-foreground">
                     {signup.city} · {MANAGED_BY_LABELS[signup.profileFor]} ·{" "}
                     {launchLookingForLabel(signup.lookingFor)}

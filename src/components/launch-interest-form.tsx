@@ -18,6 +18,7 @@ import {
   LAUNCH_CITY_OPTIONS,
   LAUNCH_EMAIL_MAX_LENGTH,
   LAUNCH_INTEREST_COPY,
+  LAUNCH_MOBILE_INPUT_MAX_LENGTH,
   LAUNCH_LOOKING_FOR_OPTIONS,
   LAUNCH_MESSAGE_MAX_LENGTH,
   LAUNCH_PROFILE_AVATARS,
@@ -26,7 +27,8 @@ import {
   PORTAL_ISSUE_AVATARS,
 } from "@/lib/constants";
 import {
-  isLaunchContact,
+  isEmailAddress,
+  isLaunchMobile,
   launchIssueLabel,
   normalizeLaunchContact,
   toggleChoice,
@@ -51,6 +53,7 @@ export function LaunchInterestForm() {
   const [cityChoice, setCityChoice] = useState("");
   const [otherCity, setOtherCity] = useState("");
   const [issues, setIssues] = useState<LaunchPortalIssue[]>([]);
+  const [mobile, setMobile] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [speechLang, setSpeechLang] = useState<LaunchSpeechLang>("en-IN");
@@ -207,11 +210,27 @@ export function LaunchInterestForm() {
       has_note: message.trim().length > 0,
       used_speech: progressRef.current.usedSpeech,
     });
-    if (!isLaunchContact(email)) {
+    const mobileValue = mobile.trim();
+    const emailValue = email.trim();
+    if (!mobileValue && !emailValue) {
+      trackEvent(ANALYTICS_EVENTS.joinError, {
+        reason: JOIN_ERROR_REASONS.missingContact,
+      });
+      setError(LAUNCH_INTEREST_COPY.contactMissing);
+      return;
+    }
+    if (mobileValue && !isLaunchMobile(mobileValue)) {
+      trackEvent(ANALYTICS_EVENTS.joinError, {
+        reason: JOIN_ERROR_REASONS.invalidMobile,
+      });
+      setError(LAUNCH_INTEREST_COPY.mobileInvalid);
+      return;
+    }
+    if (emailValue && !isEmailAddress(emailValue)) {
       trackEvent(ANALYTICS_EVENTS.joinError, {
         reason: JOIN_ERROR_REASONS.invalidEmail,
       });
-      setError(LAUNCH_INTEREST_COPY.contactInvalid);
+      setError(LAUNCH_INTEREST_COPY.emailInvalid);
       return;
     }
     if (!city) {
@@ -224,7 +243,8 @@ export function LaunchInterestForm() {
 
     const spoken = message.trim();
     const input = {
-      email: normalizeLaunchContact(email),
+      ...(emailValue ? { email: emailValue.toLowerCase() } : {}),
+      ...(mobileValue ? { mobile: normalizeLaunchContact(mobileValue) } : {}),
       city,
       lookingFor,
       profileFor,
@@ -375,32 +395,62 @@ export function LaunchInterestForm() {
               columnsClassName="grid-cols-2 sm:grid-cols-3"
             />
 
-            <div>
-              <label
-                htmlFor="launchEmail"
-                className="mb-1.5 block text-xs font-bold text-foreground/80"
-              >
-                {LAUNCH_INTEREST_COPY.contact}
-              </label>
-              <Input
-                id="launchEmail"
-                type="text"
-                autoComplete="on"
-                inputMode="text"
-                maxLength={LAUNCH_EMAIL_MAX_LENGTH}
-                placeholder={LAUNCH_INTEREST_COPY.contactPlaceholder}
-                value={email}
-                onChange={(event) => {
-                  const next = event.target.value;
-                  setEmail(next);
-                  if (next.trim() && !progressRef.current.startedEmail) {
-                    progressRef.current.startedEmail = true;
-                    trackEvent(ANALYTICS_EVENTS.emailStarted);
-                  }
-                }}
-                className="h-11 rounded-xl border-border bg-card px-4"
-                required
-              />
+            <div className="grid gap-3 sm:grid-cols-[1fr_auto_1fr] sm:items-end">
+              <div>
+                <label
+                  htmlFor="launchMobile"
+                  className="mb-1.5 block text-xs font-bold text-foreground/80"
+                >
+                  {LAUNCH_INTEREST_COPY.mobile}
+                </label>
+                <Input
+                  id="launchMobile"
+                  type="tel"
+                  autoComplete="tel"
+                  inputMode="tel"
+                  maxLength={LAUNCH_MOBILE_INPUT_MAX_LENGTH}
+                  placeholder={LAUNCH_INTEREST_COPY.mobilePlaceholder}
+                  value={mobile}
+                  onChange={(event) => {
+                    const next = event.target.value;
+                    setMobile(next);
+                    if (next.trim() && !progressRef.current.startedEmail) {
+                      progressRef.current.startedEmail = true;
+                      trackEvent(ANALYTICS_EVENTS.emailStarted);
+                    }
+                  }}
+                  className="h-11 rounded-xl border-border bg-card px-4"
+                />
+              </div>
+              <p className="text-center text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground sm:pb-3">
+                {LAUNCH_INTEREST_COPY.contactOr}
+              </p>
+              <div>
+                <label
+                  htmlFor="launchEmail"
+                  className="mb-1.5 block text-xs font-bold text-foreground/80"
+                >
+                  {LAUNCH_INTEREST_COPY.email}
+                </label>
+                <Input
+                  id="launchEmail"
+                  type="email"
+                  autoComplete="email"
+                  inputMode="email"
+                  maxLength={LAUNCH_EMAIL_MAX_LENGTH}
+                  placeholder={LAUNCH_INTEREST_COPY.emailPlaceholder}
+                  value={email}
+                  onChange={(event) => {
+                    const next = event.target.value;
+                    setEmail(next);
+                    if (next.trim() && !progressRef.current.startedEmail) {
+                      progressRef.current.startedEmail = true;
+                      trackEvent(ANALYTICS_EVENTS.emailStarted);
+                    }
+                  }}
+                  className="h-11 rounded-xl border-border bg-card px-4"
+                />
+              </div>
             </div>
 
             <div>
@@ -509,7 +559,8 @@ async function joinWithIssueFallback(input: LaunchInterestInput) {
       .filter(Boolean)
       .join("\n");
     return api.joinLaunch({
-      email: input.email,
+      ...(input.email ? { email: input.email } : {}),
+      ...(input.mobile ? { mobile: input.mobile } : {}),
       city: input.city,
       lookingFor: input.lookingFor,
       profileFor: input.profileFor,

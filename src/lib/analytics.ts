@@ -44,6 +44,8 @@ export const FORM_FIELDS = {
 
 export const JOIN_ERROR_REASONS = {
   invalidEmail: "invalid_email",
+  invalidMobile: "invalid_mobile",
+  missingContact: "missing_contact",
   missingCity: "missing_city",
   request: "request",
 } as const;
