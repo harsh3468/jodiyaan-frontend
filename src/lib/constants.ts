@@ -340,7 +340,7 @@ export const PRIVACY_HREF = "/privacy";
 export const CONTACT_EMAIL = "";
 
 export const SOCIAL_LINKS = {
-  instagram: "",
+  instagram: "https://www.instagram.com/jodiyaan.in/",
   whatsapp: "",
 } as const;
 
