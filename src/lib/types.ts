@@ -439,6 +439,12 @@ export type InterestTab = "received" | "sent";
 export interface FooterLink {
   href: string;
   label: string;
+  external?: boolean;
+}
+
+export interface PrivacySection {
+  title: string;
+  body: string[];
 }
 
 export interface FooterColumn {

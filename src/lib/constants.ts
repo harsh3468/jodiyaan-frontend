@@ -5,6 +5,7 @@ import type {
   IndianCity,
   OnboardingStep,
   PortalIssue,
+  PrivacySection,
   ProfileForOption,
   VerificationKind,
 } from "./types";
@@ -312,6 +313,7 @@ export const LAUNCH_INTEREST_COPY = {
   alreadyTitle: "You're already on the list",
   alreadyBody: "We'll use the details you shared earlier.",
   privacy: "We only use this to see who is interested and to invite you. No account, no spam.",
+  privacyLink: "Privacy policy",
 } as const;
 
 export const LAUNCH_SUMMARY_COPY = {
@@ -333,6 +335,15 @@ export const LAUNCH_SUMMARY_COPY = {
   forbidden: "Only an admin can see this list.",
 } as const;
 
+export const PRIVACY_HREF = "/privacy";
+
+export const CONTACT_EMAIL = "";
+
+export const SOCIAL_LINKS = {
+  instagram: "",
+  whatsapp: "",
+} as const;
+
 export const FOOTER_NOTE =
   "Jodiyaan · Modern Indian matrimonial · Sachi jodiyaan, sache log.";
 
@@ -347,8 +358,81 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
     title: "Learn",
     links: [
       { href: "/#issues", label: "The problem" },
-      { href: "/#membership", label: "Membership" },
+      { href: "/#membership", label: "Early list" },
       { href: "/#about", label: "About" },
+    ],
+  },
+  {
+    title: "Trust",
+    links: [
+      { href: PRIVACY_HREF, label: "Privacy policy" },
+      ...(CONTACT_EMAIL
+        ? [{ href: `mailto:${CONTACT_EMAIL}`, label: CONTACT_EMAIL, external: true }]
+        : []),
+      ...(SOCIAL_LINKS.instagram
+        ? [{ href: SOCIAL_LINKS.instagram, label: "Instagram", external: true }]
+        : []),
+      ...(SOCIAL_LINKS.whatsapp
+        ? [{ href: SOCIAL_LINKS.whatsapp, label: "WhatsApp", external: true }]
+        : []),
+    ],
+  },
+];
+
+export const PRIVACY_COPY = {
+  eyebrow: "Privacy",
+  title: "How Jodiyaan uses the details you share",
+  updated: "Last updated 23 December 2026",
+  intro:
+    "This page explains what we collect on jodiyaan.in, why we collect it, and how you can ask us to change or delete it. The early list asks for a mobile number or an email, so this sits next to the form.",
+  contactLead: "Questions about this policy, or a request to see or delete your waitlist details:",
+  back: "Back to home",
+} as const;
+
+export const PRIVACY_SECTIONS: PrivacySection[] = [
+  {
+    title: "Who we are",
+    body: [
+      "Jodiyaan is an Indian matrimonial for families and individuals who want a serious introduction. The public site is an early list. Introductions are not open yet.",
+    ],
+  },
+  {
+    title: "What the early list collects",
+    body: [
+      "If you join the list, we ask who you are looking for, who the profile is for, and the city you live in. We also ask for a mobile number, an email, or both, so we can invite you when your city opens.",
+      "You may also tell us which problems you have seen on other portals, and write a short note. Those two fields are optional. If you use Speak, the browser turns your voice into text on your device. We receive the text you submit, not a recording.",
+    ],
+  },
+  {
+    title: "Why we use it",
+    body: [
+      "We use waitlist details to see who is waiting, which cities people live in, and whether families or individuals are looking. We use the mobile number or email to invite you when introductions open.",
+      "We do not sell this list. We do not create an account from the early-list form. We do not send marketing from other companies.",
+    ],
+  },
+  {
+    title: "Analytics on this site",
+    body: [
+      "The site uses Google Tag Manager and Google Analytics to see which sections people read, where the form is dropped, and whether a join succeeded. Those tools may set cookies or similar identifiers in the browser.",
+      "Analytics events can include the city you chose, who the profile is for, and whether you used speech. They are used to improve the page, not to show your waitlist details to other visitors.",
+    ],
+  },
+  {
+    title: "Where the details are kept",
+    body: [
+      "Waitlist submissions are stored by the Jodiyaan service so we can count interest and send an invite later. Hosting and email providers that run the site may process the same details only to keep that service working.",
+    ],
+  },
+  {
+    title: "How long we keep it",
+    body: [
+      "We keep early-list details until introductions have opened and the invite has been sent, or until you ask us to delete them, whichever comes first. If you later create an account, the account privacy rules will apply to that profile.",
+    ],
+  },
+  {
+    title: "Your choices",
+    body: [
+      "You can ask what waitlist details we hold, ask us to correct them, or ask us to delete them. We may need the same mobile number or email you used on the form, so we can find the right entry.",
     ],
   },
 ];

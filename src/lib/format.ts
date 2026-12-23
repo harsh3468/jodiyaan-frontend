@@ -29,6 +29,18 @@ import type {
   VerificationKind,
 } from "./types";
 
+export function isOffsiteHref(href: string): boolean {
+  return (
+    href.startsWith("https://") ||
+    href.startsWith("http://") ||
+    href.startsWith("mailto:")
+  );
+}
+
+export function contactMailto(email: string): string {
+  return `mailto:${email}`;
+}
+
 export const MARITAL_STATUS_LABELS: Record<MaritalStatus, string> = {
   never_married: "Never married",
   divorced: "Divorced",

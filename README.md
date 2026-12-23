@@ -17,6 +17,7 @@ Start the backend first. Sign-in codes are printed to the backend log when SMTP 
 | Route | Purpose |
 |---|---|
 | `/` | Landing page |
+| `/privacy` | Privacy policy for the early list |
 | `/login` | Email + one-time code sign-in |
 | `/onboarding` | Create profile |
 | `/discover` | Browse profiles with filters |

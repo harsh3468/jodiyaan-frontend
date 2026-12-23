@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { ArrowRight, Check, Lock, Mic, Square } from "lucide-react";
 import {
   ANALYTICS_CITY_NONE,
@@ -25,6 +26,7 @@ import {
   LAUNCH_SPEECH_LANGS,
   OTHER_OPTION,
   PORTAL_ISSUE_AVATARS,
+  PRIVACY_HREF,
 } from "@/lib/constants";
 import {
   isEmailAddress,
@@ -550,7 +552,16 @@ export function LaunchInterestForm() {
 
             <div className="flex items-center justify-center gap-2 border-t border-border/50 pt-3 text-xs text-muted-foreground">
               <Lock className="size-3.5 shrink-0 text-tertiary" />
-              <span className="text-center">{LAUNCH_INTEREST_COPY.privacy}</span>
+              <span className="text-center">
+                {LAUNCH_INTEREST_COPY.privacy}{" "}
+                <Link
+                  href={PRIVACY_HREF}
+                  data-track-click={PRIVACY_HREF}
+                  className="font-semibold text-primary hover:underline"
+                >
+                  {LAUNCH_INTEREST_COPY.privacyLink}
+                </Link>
+              </span>
             </div>
             </div>
           </form>

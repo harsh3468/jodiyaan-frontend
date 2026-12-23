@@ -1,6 +1,13 @@
-import { APP_NAME, SITE_SEO, SITE_URL } from "@/lib/constants";
+import {
+  APP_NAME,
+  CONTACT_EMAIL,
+  SITE_SEO,
+  SITE_URL,
+  SOCIAL_LINKS,
+} from "@/lib/constants";
 
 export function siteJsonLd() {
+  const sameAs = [SOCIAL_LINKS.instagram, SOCIAL_LINKS.whatsapp].filter(Boolean);
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -10,6 +17,8 @@ export function siteJsonLd() {
         url: SITE_URL,
         logo: `${SITE_URL}${SITE_SEO.iconPath}`,
         description: SITE_SEO.description,
+        ...(CONTACT_EMAIL ? { email: CONTACT_EMAIL } : {}),
+        ...(sameAs.length ? { sameAs } : {}),
       },
       {
         "@type": "WebSite",
